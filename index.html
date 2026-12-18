@@ -721,10 +721,12 @@ async function refresh(manual){if(busy)return;busy=true;const b=document.getElem
   let list={};try{list=await (await fetchT(SHAPI+'/sondes?lat=41.384&lon=2.118&distance=150000&last=518400',20000)).json()}catch(e){}
   try{Object.assign(list,await (await fetchT(SHAPI+'/sondes/site/08190',15000)).json())}catch(e){}
   const shOK=Object.keys(list||{}).length>0;let nw=0,wait=0,fail=0;const now=Date.now();
+  const before=new Map(S.list.filter(x=>!x.ex).map(x=>[x.key,x.src]));const kept=S.list.filter(x=>!x.ex).map(x=>x.key||'').sort();const oldest=kept.length>=5?kept[kept.length-5]:'';
   const lastSH=Object.values(list||{}).filter(v=>v&&(v.type==='M20'||v.manufacturer==='Meteomodem')).map(v=>String(v.datetime)).sort().pop();
   const cands=Object.entries(list).filter(([k,v])=>v&&(v.type==='M20'||v.manufacturer==='Meteomodem')).sort((a,b)=>String(b[1].datetime).localeCompare(String(a[1].datetime))).slice(0,7).map(e=>e[0]);
   for(const serial of cands){
     if(S.list.some(x=>x.serial===serial))continue;
+    {const dk=String(list[serial].datetime||'').slice(0,13).replace('T',' ');if(oldest&&dk&&dk<oldest)continue}
     try{msg.textContent='Descargando la sonda '+serial+'…';const fr=await (await fetchT(SHAPI+'/sonde/'+encodeURIComponent(serial),120000)).json();
       const pr=shProfile(Array.isArray(fr)?fr:Object.values(fr).flat());
       if(!pr||pr.nUp<200){fail++;continue}
@@ -737,10 +739,13 @@ async function refresh(manual){if(busy)return;busy=true;const b=document.getElem
   let ig=0,igLast=null;try{msg.textContent='Buscando sondeos oficiales completos en IGRA (NOAA)…';
     const buf=new Uint8Array(await (await fetchT('https://www.ncei.noaa.gov/data/integrated-global-radiosonde-archive/access/data-y2d/SPM00008190-data-beg'+new Date().getUTCFullYear()+'.txt.zip',60000)).arrayBuffer());
     const got=parseIGRA(await unzip(buf),12);igLast=got.length?got[got.length-1].label:null;for(const g of got){if(S.list.some(x=>x.key===g.key&&x.src==='IGRA'))continue;S.list.push(g);ig++}}catch(e){}
-  order();save();if(nw||ig){S.sel=S.list.findIndex(x=>!x.ex)}fillSel();render();
+  order();save();
+  const fresh=S.list.filter(x=>!x.ex&&!before.has(x.key)),upg=S.list.filter(x=>!x.ex&&x.src==='IGRA'&&before.has(x.key)&&before.get(x.key)!=='IGRA');
+  nw=fresh.filter(x=>x.src==='SH').length;ig=fresh.filter(x=>x.src==='IGRA').length;const up=upg.length;
+  if(nw||ig||up){S.sel=S.list.findIndex(x=>!x.ex)}fillSel();render();
   const fd=d=>{const t=new Date(d);return isNaN(t)?'':`${t.getUTCDate()} ${['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'][t.getUTCMonth()]} a las ${String(t.getUTCHours()).padStart(2,'0')}:${String(t.getUTCMinutes()).padStart(2,'0')} UTC`};
   msg.textContent=(!shOK?(location.protocol==='file:'?'No se ha podido consultar SondeHub: el navegador bloquea esta consulta cuando la página se abre como archivo guardado en el ordenador. Para obtener los vuelos de SondeHub, abre la página desde una dirección web (http o https).':'No se ha podido conectar con SondeHub.')
-    :nw?`${nw} sondeo${nw>1?'s':''} nuevo${nw>1?'s':''} de SondeHub.`:`No hay sondeos nuevos en SondeHub${lastSH?`: el último dato recibido de una sonda de Barcelona es del ${fd(lastSH)}`:''}.`)+(igLast&&!ig?` IGRA (NOAA) solo tiene sondeos hasta el ${igLast}.`:'')+(ig?` ${ig} sondeo${ig>1?'s':''} oficial${ig>1?'es':''} completo${ig>1?'s':''} de IGRA.`:'')+(wait?' Hay un vuelo en curso: vuelve a actualizar cuando termine.':'')+(fail?' Algún vuelo no tenía datos suficientes.':'');
+    :nw?`${nw} sondeo${nw>1?'s':''} nuevo${nw>1?'s':''} de SondeHub.`:`No hay sondeos nuevos en SondeHub${lastSH?`: el último dato recibido de una sonda de Barcelona es del ${fd(lastSH)}`:''}.`)+(up?` ${up} sondeo${up>1?'s':''} sustituido${up>1?'s':''} por la versión oficial completa de IGRA.`:'')+(igLast&&!ig&&!up?` IGRA (NOAA) solo tiene sondeos hasta el ${igLast}.`:'')+(ig?` ${ig} sondeo${ig>1?'s':''} oficial${ig>1?'es':''} completo${ig>1?'s':''} de IGRA.`:'')+(wait?' Hay un vuelo en curso: vuelve a actualizar cuando termine.':'')+(fail?' Algún vuelo no tenía datos suficientes.':'');
   if(!manual&&!nw&&!ig)msg.textContent='';
   b.disabled=false;busy=false}
 document.getElementById('upd').onclick=()=>refresh(true);

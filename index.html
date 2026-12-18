@@ -24,7 +24,7 @@ button,select,input,textarea{font:inherit;font-size:16px;color:inherit}
 .wrap{max-width:1240px;margin:0 auto;padding:0 20px}
 .hodo{margin:12px 0 4px;text-align:center}.hodo svg{max-width:100%;height:auto}.hodo figcaption{font-size:13px;color:var(--mute);text-align:justify;margin-top:4px}
 .katex-display{overflow-x:auto;overflow-y:hidden;margin:.7em 0;text-align:center}
-.how{display:block;margin-top:6px;font-size:.92em;color:var(--mute)}
+.how{display:block}
 p,li,.note{text-align:justify;hyphens:auto;-webkit-hyphens:auto}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -658,17 +658,17 @@ function forecast(){
   let score=0;if(r.cape>100)score++;if(r.cape>500)score++;if(r.cape>1500)score++;if(r.li<-2)score++;if(r.k>30)score++;if(r.tt>48)score++;if(r.cin!=null&&r.cin<-150)score-=2;
   const lvl=Math.max(0,Math.min(4,score));const names=['Muy baja','Baja','Moderada','Alta','Muy alta'];
   let txt;if(!r.lfc||r.cape<50)txt='La parcela no gana flotabilidad: no se espera convección profunda. Las nubes, si las hay, serán estratiformes o cúmulos de buen tiempo.';
-  else{txt=`CAPE de ${f0(r.cape)} J/kg con cimas posibles hacia ${m(A(r.el)+s.z)} de altitud (NE). `;txt+=r.cin!=null&&r.cin<-100?`La CIN de ${f0(r.cin)} J/kg exige un disparo fuerte (frente, convergencia o relieve).`:'La inhibición es débil y bastaría el calentamiento diurno o un relieve para disparar.'}
-  {const cr=[[r.cape>100,'CAPE > 100 J/kg'],[r.cape>500,'CAPE > 500'],[r.cape>1500,'CAPE > 1500'],[r.li<-2,'LI < −2'],[r.k>30,'K > 30'],[r.tt>48,'TT > 48']].filter(c=>c[0]).map(c=>c[1]);
-   txt+=` <span class="how">Cómo se obtiene el nivel: se suma un punto por cada condición que se cumple (${cr.length?cr.join(', '):'ninguna'})${r.cin!=null&&r.cin<-150?' y se restan dos por la CIN inferior a −150 J/kg':''}: ${score} punto${score===1?'':'s'}, de 0 (muy baja) a 4 o más (muy alta).</span>`}
-  fc.push({h:'Probabilidad de tormentas: '+names[lvl],p:txt,bar:(lvl+1)/5,alert:lvl>=3});
+  else txt='';
+  {const cr=[[r.cape>100,'CAPE > 100 J/kg'],[r.cape>500,'CAPE > 500 J/kg'],[r.cape>1500,'CAPE > 1500 J/kg'],[r.li<-2,'LI < −2'],[r.k>30,'K > 30'],[r.tt>48,'TT > 48']].filter(c=>c[0]).map(c=>c[1]);
+      txt+=` <span class="how">Se calcula con un sistema de puntos. Cada condición favorable a las tormentas suma 1 punto: CAPE mayor de 100, de 500 y de 1500 J/kg; LI menor de −2; índice K mayor de 30, y TT mayor de 48. Una CIN menor de −150 J/kg resta 2 puntos.</span>`}
+  fc.push({h:'Probabilidad de tormentas: '+names[lvl],p:txt,alert:lvl>=3});
   // nubes
-  const dT=r.tc-s.t;let nb=`Nubes forzadas (frentes, relieve) con base hacia ${m(A(r.lcl.p))} sobre el suelo.`;
-  if(r.ccl)nb+=dT>0.3?` Para que aparezcan cúmulos por calentamiento, la superficie debe llegar a ${f1(r.tc)} °C (${f1(dT)} °C más que ahora); su base estaría a unos ${m(A(r.ccl.p))}.`:` La temperatura ya alcanza la de disparo (${f1(r.tc)} °C): cúmulos con base hacia ${m(A(r.ccl.p))}.`;
-  fc.push({h:'Base de las nubes',p:nb});
+  const dT=r.tc-s.t;
+  fc.push({h:'Base de las nubes',p:`Si el aire asciende de forma forzada, por un frente o al chocar con el relieve, las nubes se forman a partir de unos ${m(A(r.lcl.p))} sobre el suelo.`});
+  fc.push({h:'Cúmulos por calentamiento',p:!r.ccl?'Con la humedad actual, el calentamiento del suelo no basta para formar cúmulos.':dT>8?`Es poco probable que el sol forme cúmulos: la temperatura en superficie tendría que llegar a ${f1(r.tc)} °C, ${f1(dT)} °C más que ahora. Su base estaría a unos ${m(A(r.ccl.p))} sobre el suelo.`:dT>0.3?`El sol puede formar cúmulos si la temperatura en superficie llega a ${f1(r.tc)} °C, ${f1(dT)} °C más que ahora. Su base estaría a unos ${m(A(r.ccl.p))} sobre el suelo.`:`La temperatura en superficie ya alcanza la de disparo (${f1(r.tc)} °C): pueden formarse cúmulos con base hacia ${m(A(r.ccl.p))} sobre el suelo.`});
   // nieve
   const fz=r.fz.length?r.fz[0]:null;
-  fc.push({h:'Isocero y cota de nieve',p:fz==null?'No se detecta isoterma de 0 °C en el sondeo.':`Isoterma de 0 °C a ${m(fz)} de altitud${r.fz.length>1?' (con varias capas de 0 °C: posible capa cálida en altura, riesgo de lluvia engelante)':''}. Con precipitación, la nieve podría llegar hasta unos ${r.wbz!=null?m(Math.max(0,r.wbz-300)):'—'}.`,alert:r.wbz!=null&&r.wbz<800});
+  fc.push({h:'Isocero y cota de nieve',p:fz==null?'No se detecta isoterma de 0 °C en el sondeo.':`Isoterma de 0 °C a ${m(fz)} de altitud${r.fz.length>1?' (con varias capas de 0 °C: posible capa cálida en altura, riesgo de lluvia engelante)':''}.${r.wbz!=null?` Con precipitación, la nieve podría llegar ${r.wbz-300<=0?'hasta el nivel del mar':'hasta unos '+m(r.wbz-300)}. Se estima así: la precipitación enfría el aire al evaporarse, por eso se usa el nivel de 0 °C del termómetro húmedo (${m(r.wbz)}), y los copos tardan unos 300 m en fundirse por debajo de ese nivel.`:' No se puede estimar la cota de nieve: falta el punto de rocío en los niveles necesarios.'}`,alert:r.wbz!=null&&r.wbz<800});
   // niebla
   const spread=s.t-(s.td??NaN),inv0=r.inv.find(v=>v.b===lv[0]||v.b.z-s.z<150);
   fc.push({h:'Nieblas y nubes bajas',p:spread<=1.5&&(s.s??0)<8?'Aire muy húmedo y viento flojo en superficie: riesgo alto de niebla o estratos bajos.':inv0?`Inversión desde la superficie (+${f1(inv0.t.t-inv0.b.t)} °C): el aire queda estancado; vigila la calidad del aire y posibles nieblas al amanecer.`:`Diferencia \\(T-T_d=${fm(spread)}\\,{}^{\\circ}\\mathrm{C}\\) en superficie: riesgo ${spread<3?'moderado':'bajo'} de niebla.`});
@@ -678,7 +678,7 @@ function forecast(){
   if(r.shear!=null)fc.push({h:'Organización de las tormentas',p:`Cizalladura 0–6 km de ${f0(r.shear)} kt: ${cls(r.shear,[20,40],['tormentas unicelulares, de vida corta','tormentas multicelulares posibles','entorno favorable a supercélulas si hay CAPE'])}.`,alert:r.shear>=40&&r.cape>500});
   // estabilidad
   fc.push({h:'Estabilidad de la troposfera media',p:`Gradiente 850–500 hPa de ${f1(r.lr)} °C/km, frente a ${f1(r.lrm)} °C/km de la adiabática saturada y 9,8 °C/km de la seca: ${stab(r)}.`});
-  const CAT=[['Probabilidad','#e8251a','#fde4e2',[f0(r.cape)+' J/kg','CAPE']],['Base de las nubes','#5b6b7a','#eceef0',[m(A(r.lcl.p)),'base de las nubes (NCE)']],['Isocero','#1d6fd6','#e3edf9',[r.fz.length?m(r.fz[0]):'—','isocero']],['Nieblas','#7a3fc4','#efe7f8',[f1(spread)+' °C','T − Td en superficie']],['Humedad','#0b8a8a','#e0f1f1',[f1(r.pw)+' mm','agua precipitable']],['Organización','#e07800','#fcefe0',[r.shear==null?'—':f0(r.shear)+' kt','cizalladura 0–6 km']],['Estabilidad','#138a4a','#e2f2e8',[f1(r.lr)+' °C/km','gradiente 850–500 hPa']]];
+  const CAT=[['Probabilidad','#e8251a','#fde4e2',[names[lvl],'probabilidad de tormentas']],['Base de las nubes','#5b6b7a','#eceef0',[m(A(r.lcl.p)),'base de las nubes (NCE)']],['Cúmulos por calentamiento','#9a6a00','#f6eedb',[r.ccl?m(A(r.ccl.p)):'—','base de los cúmulos (NCC)']],['Isocero','#1d6fd6','#e3edf9',[r.fz.length?m(r.fz[0]):'—','isocero']],['Nieblas','#7a3fc4','#efe7f8',[f1(spread)+' °C','T − Td en superficie']],['Humedad','#0b8a8a','#e0f1f1',[f1(r.pw)+' mm','agua precipitable']],['Organización','#e07800','#fcefe0',[r.shear==null?'—':f0(r.shear)+' kt','cizalladura 0–6 km']],['Estabilidad','#138a4a','#e2f2e8',[f1(r.lr)+' °C/km','gradiente 850–500 hPa']]];
   document.getElementById('fc').innerHTML=fc.map(c=>{const k=CAT.find(x=>c.h.startsWith(x[0]));return`<article class="${c.alert?'alert':''}"${k?` style="--c:${k[1]};--cb:${k[2]}"`:''}>${k?`<div class="fcbig"><strong>${k[3][0]}</strong><small>${k[3][1]}</small></div>`:''}<h3>${c.h}</h3>${c.bar?`<div class="lvlbar"><div><i style="width:${c.bar*100}%"></i></div></div>`:''}<p>${c.p}</p></article>`}).join('');
   const I=[['Lifted Index (LI)',f1(r.li)+' °C',cls(r.li,[-6,-3,0],['inestabilidad fuerte','moderada','débil','estable'])],
     ['Showalter (SI)',f1(r.si)+' °C',cls(r.si,[0,3],['tormentas probables','posibles chubascos','tormentas improbables'])],

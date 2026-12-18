@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Análisis termodinámico del radiosondeo de Barcelona</title>
+<meta name="claude:search" content="Herramienta interactiva que dibuja diagramas Skew-T log-p de radiosondeos y traza sobre ellos las construcciones de los niveles de condensación (NCE, NCC), convección libre y equilibrio, con CAPE, CIN e índices de inestabilidad. El usuario pega o carga un sondeo en texto y obtiene un resumen de pronóstico. Incluye explicaciones paso a paso de cada método, como un manual de termodinámica atmosférica.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#ffffff;--ink:#111417;--mute:#4d5761;--panel:#d5dbe0;--line:#b9c1c8;--red:#e8251a;--chart:#ffffff;--dry:#d9b48a;--wet:#9fcfa9;--mix:#8fb6e6;--iso:#c9cfd5;--td:#138a4a;--par:#111417;--org:#f08c00;--blu:#1d6fd6;--pur:#7a3fc4}
+
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;line-height:1.1;margin:0}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}html{scroll-padding-top:72px}
+button,select,input,textarea{font:inherit;font-size:16px;color:inherit}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+.hodo{margin:12px 0 4px;text-align:center}.hodo svg{max-width:100%;height:auto}.hodo figcaption{font-size:13px;color:var(--mute);text-align:justify;margin-top:4px}
+.katex-display{overflow-x:auto;overflow-y:hidden;margin:.7em 0;text-align:center}
+.how{display:block;margin-top:6px;font-size:.92em;color:var(--mute)}
+p,li,.note{text-align:justify;hyphens:auto;-webkit-hyphens:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<style>
+header{background:var(--panel);color:var(--ink);padding:22px 0 18px;border-bottom:4px solid #4d5761}
+header .wrap{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+header .ctl{justify-self:start;width:min(100%,700px)}
+header h1{font-size:clamp(28px,4.2vw,44px);font-weight:700}
+header .upd{display:flex}
+.ubtn{min-height:44px;padding:0 18px;border-radius:6px;border:0;background:var(--red);color:#fff;font-weight:600;cursor:pointer}
+.ubtn:disabled{opacity:.6;cursor:wait}
+#msg{grid-column:1/-1;font-size:13px;color:var(--mute);max-width:420px;margin:0}#msg:empty{display:none}
+header p{margin:6px 0 0;color:var(--mute);font-size:15px}
+.ctl{display:grid;grid-template-columns:minmax(0,260px) minmax(0,220px) auto;gap:6px 10px;align-items:end}
+@media(max-width:420px){.ctl{grid-template-columns:minmax(0,1fr)}}
+.ctl label{display:grid;gap:4px;font-size:13px;color:var(--mute)}
+.ctl select{-webkit-appearance:none;-moz-appearance:none;appearance:none;min-height:44px;width:100%;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%234d5761' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 14px center;border:1px solid #b9c1c8;border-radius:6px;padding:0 38px 0 12px;color:#111417;font:inherit;font-size:16px;line-height:1.2;box-shadow:none}
+.ctl select option{background:#fff;color:#111417}
+@media(max-width:700px){.ctl{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.ctl .upd{grid-column:1/-1}}
+nav.scroll{display:flex;gap:6px;padding:8px 20px;max-width:1240px;margin:0 auto;white-space:nowrap}
+#gnav{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 10px;max-width:1240px;margin:0 auto;padding:8px 20px;align-items:start}
+#gnav>span{line-height:40px;align-self:start}
+#gnav div{display:flex;flex-wrap:wrap;gap:6px}
+@media(max-width:600px){#gnav{grid-template-columns:minmax(0,1fr)}}
+nav span{flex:none;white-space:nowrap;font-size:14px;color:var(--mute);align-self:center;padding-right:4px}
+nav button{flex:none;font-size:14px;min-height:40px;padding:0 14px;border-radius:20px;border:0;background:var(--panel);color:var(--ink);cursor:pointer}
+nav button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+@media(min-width:900px){.navband{background:var(--bg);border-bottom:1px solid var(--line)}}
+</style>
+<header><div class="wrap">
+  <div><h1>Análisis termodinámico del radiosondeo de Barcelona</h1>
+  <p>Dos veces al día, un globo sonda sale de la Facultat de Física de la Universitat de Barcelona y mide la atmósfera hasta más de 15 km de altura. Aquí se analizan sus datos sobre un diagrama Skew-T log-p: dónde se forman las nubes, si el aire puede ascender por sí solo y qué tiempo cabe esperar.</p></div>
+  <div class="ctl">
+    <label>Sondeo<select id="selS"></select></label>
+    <label>Altura inicial de la parcela<select id="selH"><option value="100">100 m (suelo)</option><option value="400">400 m</option><option value="700">700 m</option><option value="1000">1000 m</option><option value="1300">1300 m</option><option value="1600">1600 m</option><option value="1900">1900 m</option><option value="2200">2200 m</option><option value="2500">2500 m</option></select></label>
+    <div class="upd"><button id="upd" class="ubtn">Actualizar datos</button></div>
+    <span id="msg" role="status"></span>
+  </div>
+</div></header>
+<div class="navband"><nav id="gnav" aria-label="Ver en el diagrama"></nav></div>
+
+<style>
+#diagrama{background:var(--panel);padding:18px 0 22px}
+.main{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:18px}
+@media(max-width:860px){.main{grid-template-columns:minmax(0,1fr)}}
+.main.solo{grid-template-columns:minmax(0,1fr)}.main.solo .read{display:none}.main.solo .chartcol{width:100%;max-width:980px;margin:0 auto}
+.chartbox{background:var(--chart);border-radius:8px;padding:8px;position:relative}
+#sk{display:block;width:100%;touch-action:none}
+#tip{position:absolute;pointer-events:none;background:#111417;color:#fff;font-size:13px;padding:6px 8px;border-radius:5px;display:none;white-space:nowrap}
+.layers{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:10px;font-size:14px}
+.layers label{display:flex;align-items:center;gap:6px;min-height:36px;cursor:pointer}
+.layers input{width:18px;height:18px;accent-color:var(--red)}
+.sw{display:inline-block;width:18px;height:0;border-top:3px solid}
+.read h2{font-size:15px;font-weight:600;color:var(--mute);margin:2px 0 8px}
+.lv{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:2px 12px;align-items:baseline;padding:9px 0;border-bottom:1px solid var(--line)}
+.lv b{font-family:"Inter Tight",Inter,system-ui,sans-serif;font-size:22px}
+.lv span{font-size:14px;color:var(--mute)}
+.lv i{font-style:normal;font-size:13px;color:var(--mute);text-align:end}
+.big{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:12px}
+.big div{background:var(--chart);border-radius:8px;padding:10px 12px}
+.big small{display:block;font-size:13px;color:var(--mute)}
+.big strong{font-family:"Inter Tight",Inter,system-ui,sans-serif;font-size:34px;line-height:1.1}
+.big em{font-style:normal;font-size:14px;color:var(--mute)}
+.hot{color:var(--red)}
+.note{font-size:13px;color:var(--mute);margin:10px 0 0}
+.legend{list-style:none;margin:10px 0 0;padding:12px 14px;background:var(--chart);border-radius:8px;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px 16px}
+.legend li{display:flex;gap:10px;align-items:center;text-align:left;hyphens:manual;-webkit-hyphens:manual}
+.legend svg{flex:none}
+.legend b{display:block;font-size:14px;font-weight:600;line-height:1.25}
+.legend small{display:block;font-size:13px;color:var(--mute);line-height:1.25}
+.guide{background:var(--chart);border-radius:8px;padding:14px 16px;border-left:5px solid var(--red)}
+.guide h2{font-size:20px;color:var(--ink);margin:0 0 8px}
+.guide ol{margin:0;padding-left:22px}
+.guide h3{font-size:15px;color:var(--mute);font-weight:600;margin:14px 0 4px}
+.guide p{font-size:15px;margin:0;color:var(--ink)}
+.read{display:flex;flex-direction:column}
+.read .guide{flex:1}
+.gval{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:4px 0 14px}
+.gval div{background:var(--panel);border-radius:8px;padding:10px 12px}
+.gval small{display:block;font-size:13px;color:var(--mute)}
+.gval strong{display:block;font-family:"Inter Tight",Inter,system-ui,sans-serif;font-size:30px;line-height:1.1;color:var(--red)}
+.gval em{display:block;font-style:normal;font-size:13px;color:var(--mute)}
+.guide li{font-size:15px;padding:5px 0;color:var(--ink)}
+.guide li::marker{color:var(--red);font-weight:700}
+.guide li.done{color:var(--ink)}
+.guide li.cur{color:var(--ink);font-weight:500}
+.guide li.cur::marker{color:var(--red);font-weight:700}
+.gbtn{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.gbtn button{min-height:40px;padding:0 14px;border-radius:6px;border:1px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer}
+.gbtn button#gNext{background:var(--ink);color:var(--bg)}
+.gbtn button:disabled{opacity:.35;cursor:default}
+</style>
+<section id="diagrama"><div class="wrap">
+  <p class="note" id="sampleNote" style="margin:0 0 8px"></p>
+  <div class="main solo" id="mainG">
+    <div class="chartcol">
+      <div class="chartbox"><svg id="sk" role="img" aria-label="Diagrama Skew-T log-p"></svg><div id="tip"></div></div>
+      <ul class="legend" aria-label="Leyenda del diagrama"><li><svg width="34" height="28" viewBox="0 0 34 28" aria-hidden="true"><line x1="5" y1="26" x2="29" y2="2" stroke="var(--iso)" stroke-width="2.5"/></svg><span><b>Isotermas (temperatura, °C)</b><small>líneas inclinadas 45°</small></span></li><li><svg width="34" height="28" viewBox="0 0 34 28" aria-hidden="true"><line x1="5" y1="26" x2="29" y2="2" stroke="var(--blu)" stroke-width="2"/></svg><span><b>Isoterma de 0 °C</b><small>referencia para el nivel de congelación</small></span></li><li><svg width="34" height="28" viewBox="0 0 34 28" aria-hidden="true"><line x1="2" y1="14" x2="32" y2="14" stroke="var(--iso)" stroke-width="2.5"/></svg><span><b>Isobaras (presión, hPa)</b><small>horizontales, escala logarítmica</small></span></li><li><svg width="34" height="28" viewBox="0 0 34 28" aria-hidden="true"><line x1="7" y1="27" x2="25" y2="2" stroke="var(--mix)" stroke-width="2.5" stroke-dasharray="4 3"/></svg><span><b>Razón de mezcla de saturación (g/kg)</b><small>vapor que cabe en el aire saturado</small></span></li><li><svg width="34" height="28" viewBox="0 0 34 28" aria-hidden="true"><path d="M28.0 26.0 L27.0 25.4 L26.0 24.8 L25.0 24.1 L23.9 23.4 L22.7 22.6 L21.5 21.7 L20.3 20.8 L19.0 19.8 L17.7 18.6 L16.2 17.4 L14.7 15.9 L13.1 14.2 L11.4 12.1 L9.6 9.6 L7.6 6.1 L6.0 2.0" fill="none" stroke="var(--dry)" stroke-width="2.5"/></svg><span><b>Adiabáticas secas</b><small>ascenso de aire no saturado</small></span></li><li><svg width="34" height="28" viewBox="0 0 34 28" aria-hidden="true"><path d="M21.6 26.0 L21.6 25.3 L21.6 24.6 L21.6 23.8 L21.6 23.0 L21.6 22.2 L21.6 21.3 L21.5 20.3 L21.4 19.3 L21.3 18.1 L21.1 16.9 L20.8 15.6 L20.4 14.1 L19.8 12.5 L18.9 10.6 L17.5 8.4 L15.6 5.9 L13.0 2.7 L12.4 2.0" fill="none" stroke="var(--wet)" stroke-width="2.5"/></svg><span><b>Adiabáticas húmedas (saturadas)</b><small>ascenso de aire saturado</small></span></li><li><svg width="34" height="28" viewBox="0 0 34 28" aria-hidden="true"><path d="M15 27 L13 24 L17 21 L16 17 L19 14 L15 10 L18 6 L17 1" fill="none" stroke="var(--red)" stroke-width="3.5" stroke-linejoin="round"/></svg><span><b>Curva de temperatura</b><small>medida por la sonda</small></span></li><li><svg width="34" height="28" viewBox="0 0 34 28" aria-hidden="true"><path d="M17 27 L18 23 L13 20 L15 15 L11 13 L15 9 L12 5 L14 1" fill="none" stroke="var(--td)" stroke-width="2.5" stroke-linejoin="round"/></svg><span><b>Curva del punto de rocío</b><small>medida por la sonda</small></span></li><li><svg width="34" height="28" viewBox="0 3 30 24" aria-hidden="true"><line x1="26" y1="8" x2="9" y2="24.9" stroke="var(--ink)" stroke-width="1.8"/><polygon points="9,24.9 13.2,20.7 1.9,17.8" fill="var(--ink)"/><line x1="14.6" y1="19.3" x2="4.7" y2="13.6" stroke="var(--ink)" stroke-width="1.8"/><line x1="17.5" y1="16.4" x2="12.2" y2="13.3" stroke="var(--ink)" stroke-width="1.8"/><circle cx="26" cy="8" r="1.6" fill="var(--ink)"/></svg><span><b>Barbas de viento</b><small>barba larga = 10 kt; barba corta = 5 kt; triángulo = 50 kt</small></span></li></ul>
+    </div>
+    <div class="read">
+      <div class="guide" id="guide" hidden></div>
+      <div hidden><div class="big" id="bigs"></div><div id="levels"></div></div>
+    </div>
+  </div>
+</div></section>
+
+<style>
+#pronostico{background:var(--panel);padding:40px 0}
+#pronostico h2{font-size:clamp(26px,3.4vw,36px);margin-bottom:6px}
+.fc{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-top:18px}
+.fc article{background:#fff;border-radius:14px;padding:0 18px 16px;overflow:hidden;box-shadow:0 1px 3px rgba(17,20,23,.10)}
+.fc .fcbig{margin:0 -18px 12px;padding:14px 18px 12px;background:var(--cb);border-bottom:3px solid var(--c)}
+.fc .fcbig strong{display:block;font-size:28px;line-height:1.1;color:var(--c);font-weight:800;white-space:nowrap}
+.fc .fcbig small{display:block;margin-top:2px;font-size:13px;color:var(--mute)}
+.fc article.alert .fcbig{background:#e8251a;border-color:#b3170e}.fc article.alert .fcbig strong,.fc article.alert .fcbig small{color:#fff}
+.fc h3{font-size:17px;margin-bottom:4px}
+.fc p{margin:0;font-size:15px}
+.lvlbar{display:flex;align-items:center;gap:8px;margin:4px 0;font-size:14px}
+.lvlbar div{flex:1;height:10px;background:#e3e8ed;border-radius:5px;overflow:hidden}
+.lvlbar div i{display:block;height:100%;background:linear-gradient(90deg,#138a4a,#f0b400,#e8251a)}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--blu);font-size:13px;border-bottom:2px solid var(--blu)}
+td.n{font-variant-numeric:tabular-nums;white-space:nowrap}
+.tblwrap{margin-top:22px;background:#fff;border-radius:14px;padding:16px 18px;box-shadow:0 1px 3px rgba(17,20,23,.10)}
+.tblwrap h3{font-size:20px;margin-bottom:8px}
+.pill{display:inline-block;border-radius:20px;padding:2px 10px;font-size:13px;font-weight:600}
+.pill.g{background:#ddf3e6;color:#0f6b39}.pill.a{background:#fff0cc;color:#8a5a00}.pill.r{background:#fde0dd;color:#b3170e}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+</style>
+<section id="pronostico"><div class="wrap">
+  <h2 id="fcTitle">Pronóstico derivado del sondeo</h2>
+  <p class="note" style="margin:0">Interpretación automática basada en umbrales clásicos; orientativa, no sustituye la predicción oficial de Meteocat o AEMET.</p>
+  <div class="fc" id="fc"></div>
+  <div class="tblwrap"><h3>Índices de estabilidad</h3>
+    <table class="stack"><thead><tr><th>Índice</th><th>Valor</th><th>Lectura</th></tr></thead><tbody id="idx"></tbody></table>
+  </div>
+  <div class="tblwrap"><h3>Capas detectadas</h3>
+    <table class="stack"><thead><tr><th>Tipo</th><th>Base</th><th>Techo</th><th>Detalle</th></tr></thead><tbody id="layersT"></tbody></table>
+  </div>
+</div></section>
+
+<style>
+#fuentes{padding:30px 0 50px;background:var(--panel);border-top:4px solid #4d5761}
+#fuentes h2{font-size:clamp(24px,3vw,32px);margin-bottom:10px}
+#fuentes p{max-width:none}
+#fuentes a{color:var(--blu)}
+</style>
+<section id="fuentes"><div class="wrap">
+  <h2>De dónde salen los datos</h2>
+  <p>Encima del diagrama se indica el origen de cada sondeo de Barcelona (08190). Hay tres posibilidades:</p>
+  <p><b>Sondeo oficial completo:</b> datos de IGRA v2, de NOAA NCEI, con todos los niveles desde la superficie.</p>
+  <p><b>Sondeo medido reciente:</b> datos preliminares de SondeHub, procedentes de la recepción de radioaficionados y promediados cada 10 hPa. La sonda no da datos por debajo de unos 800 m, así que el nivel de superficie se toma de la estación XEMA Zona Universitària o se estima con Open-Meteo (modelo).</p>
+  <p><b>Casos históricos reales:</b> datos de IGRA v2, de NOAA NCEI. Son el 8 de julio de 2026 a las 12 UTC (récord absoluto de calor en Barcelona, 40,9 °C en el Observatori Fabra), el 3 de octubre de 2026 a las 12 UTC (lluvia torrencial con récord: 213 mm en Can Bruixa y 159,1 mm en el Observatori Fabra), el 8 de marzo de 2010 a las 12 UTC (gran nevada en Barcelona y en toda Cataluña) y el 28 de febrero de 2019 a las 00 UTC (episodio de contaminación por partículas, con un potente anticiclón e inversión térmica).</p>
+  <p>Enlaces: <a href="https://www.ncei.noaa.gov/products/weather-balloon/integrated-global-radiosonde-archive">IGRA v2, NOAA NCEI</a> · <a href="https://sondehub.org/">SondeHub</a> · <a href="https://www.meteo.cat/observacions/xema/dades?codi=X8">XEMA Zona Universitària</a> · <a href="https://open-meteo.com/">Open-Meteo</a></p>
+</div></section>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script>
+{
+/* ================= Termodinámica ================= */
+const Rd=287.04,cp=1005.7,KAP=Rd/cp,Lv=2.501e6,eps=0.622,G=9.80665,T0=273.15;
+const es=t=>6.112*Math.exp(17.67*t/(t+243.5));
+const wsat=(p,t)=>{const e=es(t);return eps*e/Math.max(p-e,1e-3)};
+const tdFromW=(p,w)=>{const e=w*p/(eps+w),l=Math.log(e/6.112);return 243.5*l/(17.67-l)};
+const theta=(p,t)=>(t+T0)*Math.pow(1000/p,KAP);
+const tFromTheta=(th,p)=>th*Math.pow(p/1000,KAP)-T0;
+const tvK=(t,w)=>(t+T0)*(1+w/eps)/(1+w);
+const thetaE=(p,t,td)=>{const w=wsat(p,td),L=lcl(p,t,td);return (t+T0)*Math.pow(1000/p,0.2854*(1-0.28*w))*Math.exp((3376/(L.t+T0)-2.54)*w*(1+0.81*w))};
+function lcl(p,t,td){td=Math.min(td,t);const T=t+T0,Td=td+T0,Tl=1/(1/(Td-56)+Math.log(T/Td)/800)+56;return{p:p*Math.pow(Tl/T,1/KAP),t:Tl-T0}}
+function dTdp(p,t){const T=t+T0,rs=wsat(p,t);return(Rd*T+Lv*rs)/(p*(cp+Lv*Lv*rs*eps/(Rd*T*T)))}
+function moist(p,t,p2){const n=Math.max(1,Math.ceil(Math.abs(p2-p)/4)),h=(p2-p)/n;for(let i=0;i<n;i++){const k1=dTdp(p,t),k2=dTdp(p+h/2,t+h/2*k1),k3=dTdp(p+h/2,t+h/2*k2),k4=dTdp(p+h,t+h*k3);t+=h/6*(k1+2*k2+2*k3+k4);p+=h}return t}
+const wetBulb=(p,t,td)=>{const L=lcl(p,t,td);return moist(L.p,L.t,p)};
+
+/* interpolación en ln p sobre niveles ordenados por presión descendente */
+function interp(lv,key,p){const a=lv.filter(l=>isFinite(l[key]));if(!a.length)return NaN;if(p>a[0].p||p<a[a.length-1].p)return NaN;for(let i=0;i<a.length-1;i++){const A=a[i],B=a[i+1];if(p<=A.p&&p>=B.p){if(A.p===B.p)return A[key];const f=Math.log(A.p/p)/Math.log(A.p/B.p);return A[key]+f*(B[key]-A[key])}}return a[a.length-1][key]}
+
+function prepare(lv){
+  lv=lv.filter(l=>isFinite(l.p)&&isFinite(l.t)).sort((a,b)=>b.p-a.p);
+  const u=[];for(const l of lv){if(!u.length||u[u.length-1].p!==l.p)u.push({...l})}lv=u;
+  for(const l of lv){if(isFinite(l.td))l.td=Math.min(l.td,l.t)}
+  // alturas: usa las medidas y rellena con la ecuación hipsométrica
+  for(let i=0;i<lv.length;i++){const l=lv[i];if(isFinite(l.z))continue;
+    if(i===0){l.z=NaN;continue}const a=lv[i-1];if(!isFinite(a.z))continue;
+    const wa=isFinite(a.td)?wsat(a.p,a.td):0,wb=isFinite(l.td)?wsat(l.p,l.td):0;
+    const tv=(tvK(a.t,wa)+tvK(l.t,wb))/2;l.z=a.z+Rd*tv/G*Math.log(a.p/l.p)}
+  if(!isFinite(lv[0].z)){lv[0].z=98;for(let i=1;i<lv.length;i++){const a=lv[i-1],l=lv[i];const tv=(tvK(a.t,0)+tvK(l.t,0))/2;l.z=a.z+Rd*tv/G*Math.log(a.p/l.p)}}
+  for(const l of lv){if(isFinite(l.d)&&isFinite(l.s)){const r=l.d*Math.PI/180;l.u=-l.s*Math.sin(r);l.v=-l.s*Math.cos(r)}}
+  return lv}
+
+function pAtZ(lv,z){for(let i=1;i<lv.length;i++){const a=lv[i-1],b=lv[i];if(isFinite(a.z)&&isFinite(b.z)&&z>=a.z&&z<=b.z){const f=(z-a.z)/(b.z-a.z||1);return Math.exp(Math.log(a.p)+f*(Math.log(b.p)-Math.log(a.p)))}}return null}
+function parcelStart(lv,h){const s=lv[0];h=+h||100;
+  if(h>100){const p=pAtZ(lv,h);if(p){const t=interp(lv,'t',p),td=interp(lv,'td',p);if(isFinite(t)&&isFinite(td))return{p,t,td:Math.min(td,t),h,name:h+' m'}}}
+  return{p:s.p,t:s.t,td:s.td,h:100,name:'superficie'}}
+
+function zAt(lv,p){return interp(lv,'z',p)}
+
+function analyze(lv,kind){
+  const s=lv[0],top=lv[lv.length-1].p,res={};
+  const P=parcelStart(lv,kind);res.parcel=P;
+  const w0=wsat(P.p,P.td),L=lcl(P.p,P.t,P.td),th0=theta(P.p,P.t);res.lcl=L;
+  // perfil de la parcela
+  const path=[];let tm=null,pm=null;
+  for(let p=P.p;p>=Math.max(top,100);p-=2){
+    let t,w;if(p>=L.p){t=tFromTheta(th0,p);w=w0}else{if(tm===null){tm=moist(L.p,L.t,p);pm=p}else{tm=moist(pm,tm,p);pm=p}t=tm;w=wsat(p,t)}
+    const te=interp(lv,'t',p),tde=interp(lv,'td',p);if(!isFinite(te))break;
+    const we=isFinite(tde)?wsat(p,tde):0;path.push({p,t,tvp:tvK(t,w),tve:tvK(te,we),te})}
+  res.path=path;
+  // NCL / NE
+  const d=path.map(q=>q.tvp-q.tve);let lfc=null,el=null;
+  const cross=(i)=>{const a=path[i-1],b=path[i],da=d[i-1],db=d[i];const f=da/(da-db);return Math.exp(Math.log(a.p)+f*(Math.log(b.p)-Math.log(a.p)))};
+  const iL=path.findIndex(q=>q.p<=L.p);
+  if(iL>=0){if(d[iL]>0){let j=iL;while(j>0&&d[j-1]>0&&path[j-1].p<=P.p)j--;lfc=j===0?P.p:(j<iL?cross(j):L.p);if(lfc>L.p)lfc=L.p}
+    else{for(let i=iL+1;i<path.length;i++){if(d[i]>0&&d[i-1]<=0){lfc=cross(i);break}}}}
+  if(lfc){for(let i=1;i<path.length;i++){if(path[i].p<lfc&&d[i]<=0&&d[i-1]>0)el=cross(i)}if(!el&&d[d.length-1]>0)el=path[path.length-1].p}
+  res.lfc=lfc;res.el=el;
+  let cape=0,cin=0;
+  for(let i=1;i<path.length;i++){const a=path[i-1],b=path[i];const dd=((a.tvp-a.tve)+(b.tvp-b.tve))/2;const e=Rd*dd*Math.log(a.p/b.p);
+    const pm2=(a.p+b.p)/2;if(lfc&&el&&pm2<=lfc&&pm2>=el&&e>0)cape+=e;if(lfc&&pm2>lfc&&e<0)cin+=e}
+  res.cape=lfc?cape:0;res.cin=lfc?cin:null;
+  res.tAt=p=>{const q=path.find(x=>Math.abs(x.p-p)<1.01);return q?q.t:NaN};
+  // NCC y Tc
+  const wm=wsat(P.p,P.td);res.wm=wm;let ccl=null;
+  for(let p=Math.floor(P.p);p>=Math.max(top,300);p-=1){const te=interp(lv,'t',p),tw=tdFromW(p,wm);if(te<=tw){const p1=p+1,f=(interp(lv,'t',p1)-tdFromW(p1,wm));const g2=te-tw;const pp=p1-(f/(f-g2));ccl={p:pp,t:tdFromW(pp,wm)};break}}
+  res.ccl=ccl;if(ccl)res.tc=tFromTheta(theta(ccl.p,ccl.t),P.p);
+  // alturas
+  const agl=p=>p==null?null:zAt(lv,p)-s.z;res.agl=agl;
+  // isocero y cero húmedo
+  res.fz=[];for(let i=1;i<lv.length;i++){const a=lv[i-1],b=lv[i];if(a.t>0&&b.t<=0){const f=a.t/(a.t-b.t);res.fz.push(a.z+f*(b.z-a.z))}}
+  if(s.t<=0)res.fz.unshift(s.z);
+  res.wbz=null;let prev=null;
+  for(const l of lv){if(!isFinite(l.td))continue;const tw=wetBulb(l.p,l.t,l.td);if(prev&&prev.tw>0&&tw<=0){const f=prev.tw/(prev.tw-tw);res.wbz=prev.z+f*(l.z-prev.z);break}if(!prev&&tw<=0){res.wbz=l.z;break}prev={tw,z:l.z}}
+  // índices
+  const T=p=>interp(lv,'t',p),TD=p=>interp(lv,'td',p);
+  res.li=T(500)-res.tAt(500);
+  if(isFinite(T(850))&&isFinite(TD(850))){const L8=lcl(850,T(850),TD(850));res.si=T(500)-moist(L8.p,L8.t,500)}
+  res.k=(T(850)-T(500))+TD(850)-(T(700)-TD(700));
+  res.tt=T(850)+TD(850)-2*T(500);
+  {const bd=[s.p,850,700,500,300].filter((b,i,a)=>i===0||b<a[0]);const L=[];let pw=0;
+   for(let j=1;j<bd.length;j++){let c=0;for(let p=bd[j-1];p>bd[j];p-=1){const pp=Math.max(bd[j],p-1),pm2=(p+pp)/2,td=TD(pm2);if(isFinite(td))c+=wsat(pm2,td)*(p-pp)*100/G}L.push({p1:bd[j-1],p2:bd[j],c});pw+=c}
+   res.pw=pw;res.pwL=L}
+  const z85=zAt(lv,850),z50=zAt(lv,500);res.lr=(T(850)-T(500))/((z50-z85)/1000);
+  res.t5d=tFromTheta(theta(850,T(850)),500);res.t5m=moist(850,T(850),500);res.lrm=(T(850)-res.t5m)/((z50-z85)/1000);res.z85=z85;res.z50=z50;
+  // cizalladura
+  const wl=lv.filter(l=>isFinite(l.u));
+  if(wl.length>2&&wl[wl.length-1].z-s.z>=6000){const at=(k,z)=>{for(let i=1;i<wl.length;i++){if(wl[i].z>=z){const a=wl[i-1],b=wl[i],f=(z-a.z)/(b.z-a.z);return a[k]+f*(b[k]-a[k])}}return NaN};
+    const z0=wl[0].z;res.shear=Math.hypot(at('u',z0+6000)-wl[0].u,at('v',z0+6000)-wl[0].v);
+    res.sh={z0,p0:wl[0].p,u0:wl[0].u,v0:wl[0].v,u6:at('u',z0+6000),v6:at('v',z0+6000),p6:pAtZ(lv,z0+6000)}}
+  // capas nubosas
+  res.clouds=[];let c=null;for(const l of lv){const moistL=isFinite(l.td)&&l.t-l.td<=2;if(moistL&&!c)c={b:l,t:l};else if(moistL)c.t=l;else if(c){res.clouds.push(c);c=null}}if(c)res.clouds.push(c);
+  res.inv=[];let v=null;for(let i=1;i<lv.length;i++){const a=lv[i-1],b=lv[i];if(b.t>a.t){if(!v)v={b:a,t:b};else v.t=b}else if(v){if(v.t.t-v.b.t>=0.5&&v.b.p>=300)res.inv.push(v);v=null}}if(v&&v.t.t-v.b.t>=0.5&&v.b.p>=300)res.inv.push(v);
+  return res}
+
+/* ================= Lectura de datos ================= */
+function parse(txt){
+  const lines=txt.split(/\r?\n/);let hdr=null,hl=-1;
+  for(let i=0;i<lines.length;i++){const U=lines[i].toUpperCase();if(/PRES/.test(U)&&/(TEMP|\bT\b)/.test(U)){hdr=lines[i];hl=i;break}}
+  let cols,fixed=false;
+  if(hdr){const names=hdr.trim().split(/[\s,;\t]+/).map(x=>x.toUpperCase());const f=re=>names.findIndex(n=>re.test(n));
+    cols={p:f(/^PRES|^P$/),z:f(/^HGHT|^HGT|^HEIGHT|^Z$|^ALT|^GPH/),t:f(/^TEMP|^T$/),td:f(/^DWPT|^DEWP|^TD$|^DEW/),d:f(/^DRCT|^DIR$|^WDIR/),s:f(/^SKNT|^SPD|^SPEED|^WSPD/)};
+    fixed=/^\s*PRES\s+HGHT\s+TEMP\s+DWPT/i.test(hdr)&&/^ {3}PRES/.test(hdr)}
+  else cols={p:0,z:1,t:2,td:3,d:4,s:5};
+  const out=[];
+  for(let i=hl+1;i<lines.length;i++){const raw=lines[i];if(/Station information|indices/i.test(raw))break;if(!raw.trim())continue;
+    let tok;if(fixed){tok=[];for(let k=0;k<raw.length;k+=7)tok.push(raw.slice(k,k+7).trim())}else tok=raw.trim().split(/[\s,;\t]+/);
+    const num=j=>j<0||j>=tok.length||tok[j]===''?NaN:Number(tok[j].replace(',','.'));
+    const p=num(cols.p),t=num(cols.t);if(!(p>50&&p<1100)||!isFinite(t)||t<-100||t>60)continue;
+    let td=num(cols.td);if(!(td>-120&&td<60))td=NaN;
+    let z=num(cols.z);if(!(z>-500&&z<40000))z=NaN;
+    let d=num(cols.d),s2=num(cols.s);if(!(d>=0&&d<=360)||!(s2>=0&&s2<400)){d=NaN;s2=NaN}
+    if(p>=100)out.push({p,z,t,td,d,s:s2})}
+  let label='';const m=txt.match(/at (\d\d)Z (\d\d) (\w{3}) (\d{4})/i);if(m)label=`${m[2]} ${m[3].toLowerCase()} ${m[4]} ${m[1]} UTC`;
+  const m2=txt.match(/Date:\s*(\d\d)\d\dZ\s+(\d+)\s+(\w{3})\s+(\d\d)/i);if(!label&&m2)label=`${m2[2]} ${m2[3].toLowerCase()} 20${m2[4]} ${m2[1]} UTC`;
+  return{lv:out,label}}
+
+/* ================= Casos históricos reales (IGRA) ================= */
+
+/* ================= Sondeos reales: IGRA v2 (NOAA NCEI), estación SPM00008190, fichero del 13 dic 2026 ================= */
+const IGRA=`2026-12-07 00|1020.7,98,12.4,5.2,29,8;1000,270,12,3.7,55,9;996.4,300,12,3.3,61,9;926.9,900,8.4,-9.5,56,12;925,917,8.3,-10,56,12;882,1308,6,-15.1,73,12;875,1373,5.8,-11,80,10;867.5,1443,5.3,2.3,85,10;850,1609,4.2,1.1,87,11;800,2100,0.7,-2,97,14;794.7,2153,0.3,-2.2,97,14;760.8,2503,0.1,-8.9,93,26;751.8,2599,0.2,-27.7,95,25;735.7,2772,-1.2,-9,93,25;723.3,2907,-1.9,-23.1,92,24;710.7,3046,-3,-16.3,95,23;700,3166,-3.8,-20.8,98,20;691,3267,-4.3,-20.3,97,18;662.4,3600,-4.7,-26.2,104,17;633.9,3945,-6.4,-30.2,112,17;613.5,4200,-8.6,-29.9,107,17;575.7,4688,-12.6,-21.8,114,13;561.1,4884,-13.7,-28,112,16;546.1,5090,-13.9,-38.2,93,12;537.5,5211,-14.3,-33.2,77,12;523.5,5409,-15.9,-28.8,63,10;517.8,5491,-16.8,-29.4,68,12;500,5754,-18.2,-33,100,14;443.5,6636,-25,-51.5,97,19;400,7377,-31.5,-41.6,98,25;387.3,7604,-33.6,-42.4,102,25;383.4,7676,-33.9,-44.9,103,26;345.5,8397,-39.1,-63.2,99,35;300,9348,-46.6,-64.6,101,36;254.9,10410,-54,-65.6,91,42;250,10536,-55,-66.3,92,41;239.8,10800,-56.4,-67.5,88,40;200,11935,-62.9,-70.9,89,29;199.8,11941,-62.9,-70.7,89,29;176.9,12695,-60,-75.5,64,25;167.4,13038,-61.5,-81.2,78,17;155,13513,-62.5,-83.3,65,9;150,13716,-62.6,-83.8,18,20;142.7,14026,-61.8,-86.9,25,28;134.3,14402,-59.8,-86.6,32,15;128,14701,-61.1,-90.2,350,10;100.7,16181,-62.9,-91.5,6,16;100,16222,-62.9,-91.5,3,16
+2026-12-07 12|1021.7,98,15.1,2.5,251,4;1000,278,12.4,2.1,285,4;997.4,300,12.2,2.2,285,4;969.5,537,10.4,-1.2,283,7;928,900,9.5,-9.4,357,1;925,927,9.5,-10.4,357,1;872.2,1412,7.8,-17.2,72,7;850,1624,6.6,-16.4,62,11;844.8,1674,6.4,-14.1,61,12;841.8,1703,6.5,-12.3,60,12;801.8,2100,3.5,-13.2,68,7;742,2722,-1.7,-11.6,58,9;718.3,2980,-2.1,-17.9,50,10;709,3084,-0.8,-23,38,8;700,3186,-1.5,-22.7,32,6;681.5,3399,-2.7,-25.7,26,3;664.4,3600,-2.6,-35.2,83,9;660.5,3646,-2.8,-35.9,83,10;650.7,3765,-3,-39.3,83,10;615.6,4200,-7,-32.2,62,13;527.2,5389,-15,-58,62,26;500,5788,-17.8,-60.9,69,19;471.4,6224,-21,-63.3,71,21;429.4,6907,-26.7,-35.2,69,26;413.4,7180,-28.2,-49.7,81,27;405.5,7318,-29.4,-54.6,79,28;405.2,7323,-29.5,-54.8,79,28;400,7415,-30.3,-54.9,79,28;337.5,8597,-41.2,-54.9,66,30;300,9385,-47.2,-67.7,69,32;289.5,9621,-49.2,-72.2,75,33;259,10339,-55.5,-74.5,67,30;250,10564,-56.7,-74.7,59,26;240.8,10800,-58.7,-75.2,57,24;231,11061,-60.5,-77.2,42,22;213.6,11546,-60.9,-76.8,34,24;212,11592,-61.1,-76.8,36,24;200,11952,-64.3,-79.1,41,33;199.6,11965,-64.3,-78.9,41,34;197.1,12042,-64,-78.4,43,36;171.3,12905,-60.6,-83.7,0,12;150,13730,-60.3,-89.7,349,14;140.6,14132,-60.4,-89.7,342,20;136,14343,-58.7,-88.6,4,15;129.9,14629,-59.7,-89.3,357,6;115,15383,-62.2,-91,327,23;106.7,15846,-63.6,-92,349,20;102.1,16120,-62.3,-91.1,348,28;100.7,16201,-62.3,-91.1,353,26;100,16246,-62.6,-91.3,355,25
+2026-12-08 00|1022.1,98,10.7,6.1,307,4;1000,281,10.5,7.2,163,1;997.7,300,10.3,7,150,1;964.5,581,8.1,6.1,263,5;945.3,746,7.9,6,285,9;927.9,900,9,-0.4,281,11;925,926,9.2,-1.8,278,12;894.8,1201,8.8,-13.8,284,12;889.1,1254,8.7,-14.2,282,12;872.6,1408,8,-15.4,272,10;871.2,1421,7.9,-15.2,272,10;850,1623,6.2,-12.9,291,9;801.6,2100,2.8,-8.8,312,12;756.4,2567,-0.5,-10.5,330,8;733.6,2811,-1,-18.6,29,16;718.6,2976,-0.4,-26.5,28,13;711.6,3055,-0.1,-27.5,24,14;700,3186,-0.9,-29.7,19,14;664.5,3600,-3,-21.4,20,17;631.3,4002,-6.3,-19.1,357,17;624.2,4091,-6.4,-20.3,355,17;615.6,4200,-6.5,-23.6,4,17;581.1,4648,-8.4,-49.5,21,15;560.2,4932,-9.9,-45.1,29,15;500,5794,-17.9,-31.9,31,18;486.8,5993,-19.6,-32,32,20;440.9,6719,-25.2,-37.7,37,24;400,7418,-31,-43.7,22,25;390.6,7587,-32.4,-46.1,17,26;378,7816,-34.4,-45.7,10,25;361.9,8119,-37.1,-47.6,13,29;360.9,8137,-37.2,-47.6,14,30;326.5,8820,-43.5,-45,22,33;300,9383,-48.4,-51.2,26,34;291.6,9570,-50,-52.4,25,35;275.7,9933,-52.8,-58.5,26,39;264.4,10202,-54.6,-62.8,27,37;259.8,10315,-55,-63.5,31,39;250,10559,-56.6,-65,39,44;245.3,10678,-57.6,-66,42,45;245.1,10685,-57.6,-66,42,45;240.6,10800,-58.4,-66.6,44,43;200,11950,-62.5,-72.5,35,40;187.1,12361,-64.5,-75.2,47,35;184.8,12436,-65,-75.7,45,32;176.8,12707,-64.4,-75,23,21;150,13717,-60.5,-80.8,351,22;129.7,14623,-59.5,-84.4,311,21;129.6,14626,-59.5,-84.8,311,21;128.4,14686,-59.8,-85.8,311,23;122.1,14996,-60.7,-89.9,345,22;115.7,15332,-61.3,-90.4,325,13;103.5,16020,-63.8,-92.1,323,19;100.7,16191,-63.8,-92.1,330,18;100,16231,-63.5,-91.9,331,17
+2026-12-09 00|1017.2,98,9.7,2.5,321,10;1000,240,9.8,3.2,319,9;992.8,300,10.8,2.3,321,7;984.5,370,10.9,1.5,312,3;925,888,9.9,-5.8,313,3;923.7,900,9.8,-6,308,2;879,1312,9.9,-15.4,328,5;872.2,1376,9.4,-16.4,316,5;850,1589,7.9,-16.7,263,5;824.7,1837,5.7,-14,280,7;798.5,2100,4.1,-15.9,335,4;756.1,2540,0.7,-14.7,1,16;728.8,2835,-0.3,-15.8,17,18;718.2,2952,-0.1,-9.5,26,20;700,3157,-1.1,-8.9,44,18;662,3600,-3.7,-12,43,14;640.5,3860,-5.3,-12.7,10,11;627,4027,-5.4,-19.7,15,13;613.3,4200,-7,-19.1,35,11;611.1,4228,-7.1,-19,33,11;544.5,5116,-13.1,-21.4,11,21;500,5758,-18.9,-22.9,2,28;489.9,5909,-20.2,-23.9,2,27;414.4,7124,-30.7,-36.2,359,35;400,7375,-31.9,-51.6,356,36;393.7,7486,-32.7,-52.5,354,36;387.3,7601,-33,-54.8,356,41;379.3,7748,-33.6,-53.7,1,42;300,9348,-46.5,-63.9,26,59;276.3,9887,-51.5,-63.8,22,63;262.6,10216,-54.1,-67.2,17,60;250,10530,-56.1,-68.3,13,51;239.5,10800,-57.4,-68.2,14,53;213.4,11521,-61.7,-71,8,40;200,11921,-63.7,-72.7,349,46;190.9,12207,-65.3,-73.2,351,49;190.3,12225,-65.1,-73,353,49;178.7,12607,-65.6,-74.8,15,32;152.2,13590,-64.9,-80.7,341,17;150,13677,-65.4,-81.8,341,18;142.1,14005,-65.3,-82,334,22;119.1,15097,-59.7,-84.6,291,17;112.7,15439,-62,-90.9,281,22;110.3,15574,-62.4,-91.1,285,20;101.1,16111,-62.3,-91.1,322,36;100.8,16129,-62.3,-91.1,324,36;100,16176,-62.2,-91,328,35
+2026-12-09 12|1015.1,98,11,2.6,340,9;1000,222,9.2,3.1,359,10;990.7,300,9.1,2.2,15,9;979.7,392,8.5,2.2,29,6;960.3,557,7.3,5.6,52,9;945.5,685,6.9,2.2,43,7;925,866,8.4,-2.3,330,1;921.2,900,8.4,-3.1,245,3;910.7,995,9.3,-6.1,227,7;906.8,1030,9.3,-6.9,228,8;850,1565,9.1,-12.2,289,4;846.9,1595,9.1,-12.7,326,3;840,1662,9,-14,10,5;812.1,1941,7.1,-18.7,33,12;796.5,2100,5.8,-20,14,10;700,3140,-2.6,-19.5,10,17;681.4,3352,-4.5,-15.3,12,16;670,3486,-3.5,-9.8,1,13;660.4,3600,-4.3,-10.2,358,15;650.4,3719,-5.1,-11.3,354,19;641,3834,-6.1,-12.4,348,23;626.6,4011,-7.5,-14.6,352,25;611.5,4200,-9.2,-12.8,348,23;585,4541,-12.3,-13.7,346,21;567.3,4775,-12.5,-14.8,345,26;556.2,4928,-11,-17.9,354,29;534.7,5230,-12.2,-22.6,8,35;515.3,5510,-14.6,-23.1,9,39;500,5738,-16.2,-23.7,10,38;465.2,6277,-20.6,-26.4,4,40;430,6854,-23.9,-36.4,14,41;400,7377,-28.5,-38.3,16,42;334.9,8622,-39,-46.2,21,49;300,9365,-45.6,-52.9,20,50;267.1,10129,-52.3,-60.1,23,49;250,10552,-55.3,-62.8,24,53;240.4,10800,-57.3,-65.1,26,55;231.9,11028,-59.2,-67,28,56;221.8,11304,-61.3,-68.3,33,55;208.9,11675,-64.3,-71.9,32,49;200,11939,-65.5,-73.5,23,38;198.7,11979,-65.9,-73.3,22,38;181.1,12538,-69.3,-76.6,6,44;174.7,12751,-68.5,-77.1,11,52;163.9,13135,-69.1,-76.9,5,39;157.3,13381,-65.1,-75,357,25;155.5,13452,-65.1,-76.6,348,22;150,13670,-65,-80.7,345,24;128.8,14601,-64.7,-85.8,347,23;127.9,14641,-64.9,-87.1,346,22;121.2,14969,-65.7,-88.2,328,23;111.1,15503,-62.6,-87.8,305,18;106.4,15765,-64.4,-92.5,290,23;101.9,16033,-64.3,-92.5,314,23;100.8,16097,-64,-92.3,316,21;100,16146,-64,-92.3,316,20
+2026-12-10 12|1011.3,98,12.5,2.9,264,3;1000,192,10.6,2.2,287,3;987,300,9.7,2.1,291,5;975.7,396,8.9,1.6,286,7;957.3,554,10.4,0.1,274,6;925,839,10.6,-3.1,259,5;918.3,900,11.4,-4,280,6;909.1,984,10.8,-5.1,294,5;891.1,1150,12.1,-5.8,144,3;850,1543,9.2,-7.3,174,3;829.1,1749,8,-8.5,241,1;794.4,2100,5.3,-10.2,274,6;769.7,2357,3.2,-11.1,306,10;753,2534,3.3,-12.4,290,10;708.1,3028,-0.6,-18.1,349,17;700,3120,-0.3,-24.2,341,18;688.6,3251,-0.4,-20.4,339,17;659,3600,-3.1,-17.9,347,22;646.6,3751,-4.1,-21.4,350,25;641.5,3813,-4.6,-23.1,351,25;610.6,4200,-6.5,-24.7,349,27;500,5726,-17.9,-32,5,33;429.4,6842,-27.4,-33.5,7,36;400,7350,-30.4,-41.4,8,42;396.3,7416,-30.8,-42.7,10,42;394.1,7456,-31,-43.5,12,42;389.8,7533,-31.7,-44.4,14,42;360.7,8077,-36,-50.1,2,41;315,9001,-44.1,-51.2,354,44;314.8,9004,-44.3,-51.4,354,44;307.7,9158,-45.6,-53.8,355,45;300,9325,-46.7,-56.6,355,44;278.6,9812,-50.8,-59.1,351,40;256,10360,-52.6,-68.9,344,38;250,10512,-53.8,-70.2,344,35;239,10800,-55.9,-73,343,32;200,11909,-64.6,-76,351,29;185.4,12370,-67,-76.9,346,22;177.6,12629,-68.1,-78.3,338,28;167.8,12970,-65,-77.2,339,43;167,13000,-65,-77.6,339,44;165.3,13061,-65.4,-79.8,340,45;164.5,13092,-65.7,-80.9,340,45;150,13652,-65.2,-89.1,345,35;142.2,13978,-65.8,-93.5,338,29;136,14248,-66.3,-93.9,329,20;135.6,14266,-65.7,-93.4,326,20;116.1,15204,-67.1,-94.4,319,27;109.5,15560,-63.5,-91.9,311,27;105.3,15802,-65,-93,315,32;100.8,16065,-65.1,-93,334,24;100,16116,-65.3,-93.2,335,23
+2026-12-11 00|1007,98,11,4.5,321,14;1000,156,10.3,5.1,319,16;982.8,300,10,5,311,19;925,802,7.4,3.4,53,4;914.1,900,6.9,3.4,52,5;902.7,1003,6,2.8,17,3;899.7,1030,5.9,2.7,2,3;872.9,1278,6.3,-0.2,323,9;865.4,1350,9.3,-3.4,312,10;850,1498,8.6,-6.6,277,7;842.8,1568,9.7,-10.2,258,8;790.1,2100,6.4,-13,275,13;783.7,2167,5.9,-11.4,273,14;738.8,2647,2.7,-18.3,316,18;710.3,2964,1.2,-28.7,333,21;700,3081,0.4,-27.6,331,20;655.9,3600,-1.3,-35.9,319,22;646.5,3715,-2.1,-37.8,313,23;631.8,3897,-3,-37.5,311,28;615.9,4098,-4.7,-37.1,308,31;608,4200,-5.5,-36.9,312,29;568.7,4719,-8.9,-41.9,309,31;556.7,4884,-9.8,-30.1,312,32;500,5701,-17.1,-28,316,34;488.5,5875,-17.5,-37.3,319,35;476.3,6064,-18.8,-23.5,316,34;450.6,6474,-22.1,-23.7,321,33;411.3,7139,-26,-30.5,327,38;400,7341,-27.8,-32.4,330,41;300,9335,-44.2,-50.2,348,42;287.4,9620,-46.3,-55.1,348,44;250,10529,-54.8,-61,351,47;239.6,10800,-57.2,-63.7,352,51;229,11083,-59.3,-66.5,355,55;213.7,11512,-63.2,-70.9,352,55;200,11917,-65.9,-73.9,354,51;181.5,12503,-68.8,-76.3,344,31;166.4,13017,-71.9,-78.8,338,50;163.5,13121,-71.1,-77.7,342,53;157.8,13331,-69.4,-75.5,347,41;157.5,13346,-69.4,-75.5,346,40;154,13476,-69.4,-76.4,332,33;153.9,13482,-69.4,-76.4,331,33;150,13635,-69.5,-77.7,326,37;144.8,13846,-68.3,-77.3,338,48;130.4,14481,-64.6,-78.2,340,33;123,14839,-64.2,-80.2,322,28;118.8,15051,-64.8,-83.7,315,26;118.6,15062,-64.8,-83.8,315,26;108.3,15611,-67.2,-88,310,31;100.8,16046,-66.8,-87.3,304,30;100,16093,-67,-88,305,30
+2026-12-11 12|1004.7,98,13,4.9,276,12;1000,138,12.5,5,278,12;980.8,300,11.3,4.3,325,7;956.3,511,12.3,1.1,30,6;925,789,9.9,0.5,348,14;912.7,900,9.9,0.4,334,21;898.5,1030,11.4,-0.8,330,26;871.6,1283,10.3,-3.2,328,32;866.6,1331,10,-3.6,328,32;861.3,1382,9.7,-4.3,328,32;850,1491,8.7,-4.9,327,31;789.1,2100,3.3,-6.2,321,20;744,2574,-0.8,-8.2,289,8;733.3,2688,-1.8,-8.8,288,8;724.8,2781,-2.4,-9.7,315,10;700,3057,-3.6,-14,335,17;672.9,3368,-5.7,-17.8,352,30;669.5,3407,-5.6,-18.9,356,31;653.4,3600,-2.5,-36.9,355,23;638.9,3777,-3.4,-40.4,356,22;605.4,4200,-6.6,-42.6,330,14;603.5,4224,-6.8,-42.7,330,14;546.2,4993,-12.7,-47.2,352,41;515.2,5440,-11.4,-46.3,352,59;511.6,5494,-11.9,-45.1,350,60;500,5669,-13.3,-40.4,346,59;400,7321,-27.4,-47.7,340,56;359.1,8086,-34.5,-52.6,345,55;318.3,8916,-42.1,-55.7,338,59;300,9312,-45.5,-51.7,345,63;288.4,9575,-47.3,-51,355,71;250,10506,-53.7,-63,358,76;238.7,10800,-56,-64,359,73;231.2,11004,-57.7,-67.9,2,74;200,11901,-65.1,-72.2,9,76;192.8,12123,-67,-73.9,10,80;187.4,12295,-68.3,-74.6,11,79;180.9,12505,-69.8,-77.6,11,78;156.8,13356,-68.5,-79.4,355,78;156,13390,-67.1,-79.5,355,77;150,13628,-63.1,-77.1,1,58;142,13965,-61.5,-88.1,346,27;141.5,13989,-61.3,-85.1,343,27;132.8,14380,-63.5,-91.9,316,31;127.8,14614,-65.3,-93.2,322,37;120.8,14957,-66,-93.7,332,45;111.4,15448,-64.5,-92.6,310,30;100.7,16061,-66.3,-93.9,310,34;100,16104,-66.2,-93.8,311,34
+2026-12-12 00|1006.2,98,10.8,5.8,253,2;1000,150,11.6,6.5,257,1;982.2,300,11.6,6.4,83,1;925,799,8.7,4.7,56,5;913.8,900,8.1,4.1,40,5;905.5,975,7.9,2.8,25,7;893.8,1082,7.4,1.9,359,9;884.7,1167,9.1,-1,358,10;850,1496,6.2,-3.1,352,10;789.2,2100,2.2,-6.6,324,14;788.7,2105,2.1,-6.9,325,14;777,2226,1.4,-8,339,12;701.5,3047,0.6,-25.8,320,3;700,3064,0.6,-26.3,316,4;654.5,3600,-2.2,-34.8,349,14;626.8,3942,-4.4,-41.7,2,26;622.8,3992,-4.8,-43.3,358,26;606.6,4200,-4.1,-32.1,333,24;561.9,4798,-9.3,-23.6,302,32;500,5688,-15.6,-23.1,316,36;487.3,5881,-17.2,-22.1,319,34;458.1,6341,-21.2,-29,324,36;445.5,6546,-21.5,-42,324,39;437.9,6672,-21.7,-43.6,331,37;411.4,7131,-23.3,-50.9,331,55;410.2,7153,-23.6,-50.9,330,55;400,7336,-24.9,-52.1,333,54;300,9350,-42.7,-57.1,334,55;250,10553,-52.8,-64.6,335,55;240.5,10800,-54.8,-65.5,333,54;227.1,11165,-57.9,-68.5,331,54;200,11956,-63.4,-73.2,317,50;177.1,12692,-69,-79.5,318,45;165.8,13084,-70.9,-81.3,324,48;154.7,13494,-72.3,-81.9,318,35;154,13520,-72.5,-82,316,35;150,13676,-71.2,-79.1,311,41;143.2,13949,-70.7,-78.8,326,49;142.3,13989,-70.4,-78.8,332,48;138.4,14154,-67.5,-76.7,343,40;132.1,14440,-63.4,-77.7,318,31;127,14679,-65.2,-85.3,310,25;124.6,14793,-65.8,-87.9,301,25;116.8,15187,-66.3,-87.1,311,42;116.7,15190,-66.4,-87.2,312,42;104.4,15868,-66.6,-94.1,332,33;100.8,16084,-66.8,-94.2,316,26;100,16129,-67,-94.4,314,26
+2026-12-12 12|1009.9,98,13.2,6.9,27,3;1000,181,11.9,7.9,24,3;985.8,300,10.8,8.1,81,2;931.3,771,6.6,5.9,131,3;925,827,6.5,5.4,148,3;916.8,900,6.2,4.8,201,6;905.8,1000,6.5,1.8,206,8;881.6,1221,6.7,-4.1,242,6;865.5,1373,7.2,-5.1,229,3;850,1521,6.2,-7.3,354,5;839.1,1627,6.5,-9.4,12,6;811.7,1899,5.8,-14.1,68,7;791.9,2100,4.2,-15,78,8;724.7,2813,-0.7,-16.4,18,11;700,3089,-2.8,-18.5,335,8;693.2,3166,-3.2,-21.6,303,9;686.1,3247,-3.2,-26.9,294,9;681.3,3303,-3.3,-27.9,297,7;667.8,3461,-2.1,-25.6,303,5;656.2,3600,-3.2,-25.5,305,6;627.8,3949,-6,-21.9,340,7;607.9,4200,-6.2,-19.1,315,8;556.9,4880,-10.8,-18.9,359,15;543.3,5069,-12.1,-19.6,345,12;513.1,5504,-14.6,-27.2,288,6;506,5609,-14.8,-33.5,269,9;500,5700,-15.5,-32.2,271,10;476.6,6059,-18.7,-35.1,308,16;450.9,6471,-19.9,-48.4,315,27;437.7,6690,-20.8,-50.9,307,33;423.8,6928,-22.6,-47.3,300,38;400,7350,-26.1,-46.4,301,38;312.8,9071,-42.2,-49.8,296,43;300,9352,-44.5,-52.8,294,42;277.4,9871,-48.8,-58.1,296,44;267.8,10102,-49.8,-62.9,296,44;250,10548,-53.6,-65.7,295,45;240.3,10800,-55.5,-68.5,288,49;230.5,11066,-57.7,-71,283,51;200,11945,-64.7,-76.1,285,47;180.8,12555,-68.3,-79.2,290,52;178.6,12628,-68.6,-79.7,290,51;173.7,12795,-69.4,-80.4,291,45;164.4,13124,-67.4,-80.7,277,45;150,13677,-67.2,-80.4,315,32;149.3,13706,-66.7,-80.3,315,31;143.7,13937,-66.4,-83.8,287,23;137.6,14201,-66.1,-86.9,270,34;134.3,14350,-63.7,-88,278,40;134.2,14353,-63.6,-88.7,278,40;133.1,14402,-63.4,-88.9,282,40;110,15564,-66.1,-93.7,299,24;100.8,16095,-68.7,-95.5,290,25;100,16140,-69.2,-95.9,289,24`;
+/* Sondeos de hoy desde SondeHub (telemetría recibida por radioaficionados, sonda Meteomodem M20), promediada en capas de 10 hPa.
+   Sin datos de T/HR por debajo de ~800 m: el nivel de superficie (98 m) es la estación XEMA X8 Zona Universitària (Meteocat) a la hora del lanzamiento. */
+const SH=`2026-12-17 00|606-1-00718|1019.7,98,12.9,9.3,311,3;938.2,796,9.2,7.3,223,16;935.3,819,8.9,7,207,24;929.9,868,8.6,6.7,216,18;919.5,961,7.7,5.9,218,16;909.3,1052,6.9,5.6,210,19;899.9,1137,6.1,4.7,206,17;889.5,1233,6.2,2.4,224,21;880.6,1316,8.5,-1.7,236,22;870.5,1409,8.4,-3.3,231,20;860,1509,8.5,-5.4,240,18;849.9,1606,9.5,-12.2,236,21;840.3,1700,8.7,-5.7,249,18;829.6,1806,7.6,-3.4,240,16;819.7,1904,7,-4.9,231,18;809.8,2006,6.5,-5.2,236,16;799.3,2110,6.5,-10.2,225,20;789.7,2209,6.2,-16.9,222,17;779.8,2314,5.6,-19.1,214,15;770,2415,4.8,-19.8,216,16;759.6,2525,3.9,-20.6,223,17;750.3,2624,3.2,-21.5,220,21;740,2735,2.8,-22,226,19;730.7,2837,2.3,-22,222,18;719.9,2955,1.3,-22.3,234,21;710.1,3064,0.4,-22.4,214,18;700.4,3176,-0.6,-23,211,19;689.8,3298,-1.4,-21.7,223,20;679.5,3415,-2.3,-22.5,219,21;669.2,3536,-2.9,-26.3,210,23;659.8,3647,-3.3,-26.2,208,25;649.7,3768,-4.1,-28.1,210,26;639.7,3890,-4.8,-30.5,210,29;629.8,4014,-5.4,-32,207,27;619.3,4142,-5.9,-32.5,202,30;609.9,4261,-6.2,-33,205,35;600.3,4384,-7,-33.7,205,34;589.5,4524,-8,-32.2,205,35;579.4,4658,-9.1,-27.4,201,36;570.1,4784,-9.9,-29.9,201,34;559.7,4923,-10.9,-26.9,204,36;550.5,5051,-11.9,-23.3,205,39;540.1,5195,-13,-25.2,201,37;530,5336,-14.3,-25,204,34;519.8,5482,-15.7,-24.2,203,32;510,5626,-16.8,-24.8,199,32;500,5772,-18,-26.3,206,30;489.9,5923,-19.4,-26.9,199,31;479.8,6078,-20.7,-27.2,196,32;469.8,6230,-22,-27.8,200,30;460.4,6378,-22.8,-31.6,205,28;449.8,6545,-23.7,-41,211,27;440.2,6701,-24.7,-43.9,210,24;429.9,6870,-25.9,-44.9,202,26;420.1,7038,-27.2,-46.6,217,21;410.1,7210,-28.3,-41.1,227,21;400.1,7383,-29.6,-38.5,227,22;390,7564,-31.1,-37.5,226,22;380.5,7743,-32.6,-39.7,219,22;369.9,7937,-33.9,-40.3,223,22;360.1,8119,-35.6,-41.6,217,22;350,8311,-37.1,-42,211,21;339.7,8516,-39,-43,214,21;330,8718,-40.3,-45,226,24;319.9,8926,-42.2,-46.9,224,25;309.9,9136,-44.1,-48.4,217,24;299.9,9352,-45.7,-50.7,219,24;289.9,9573,-47,-54.8,228,22;280.2,9797,-47.7,-58.5,245,20;270.1,10030,-49.7,-62.2,255,19;259.8,10279,-52.1,-63.8,255,23;250.3,10519,-54.1,-64.4,256,21;240,10784,-55.8,-65,255,17;230,11050,-58.1,-66.7,254,21;220,11325,-60.5,-68.3,246,21;209.9,11609,-63,-70.1,236,20;199.8,11909,-64.7,-71.5,222,25;190,12211,-66.2,-72.9,224,35;179.9,12539,-65.3,-72.1,236,42;169.9,12883,-64,-71.4,238,37;159.5,13267,-62.5,-71.6,222,28;150.1,13639,-62,-73.6,211,33;139.9,14065,-62.3,-76.3,235,42;129.9,14516,-61.3,-77.4,242,49;120,15005,-60.2,-78.5,243,45;109.9,15543,-59.3,-80.1,237,32;102.5,15971,-60.8,-84,222,31
+2026-12-17 12|606-1-02062|1011.3,98,14.2,11.2,59,4;929,811,9.2,8,158,19;926.3,836,8.9,7.6,177,15;919.4,897,8.4,7.2,160,11;910.2,980,7.8,6.4,179,15;900.1,1072,7.3,5.9,181,19;889.8,1166,6.6,5.4,169,21;880.4,1254,6,4.7,165,20;870.2,1348,5.7,4.6,151,17;859.6,1449,4.9,3.7,171,19;850.2,1538,4.2,3,175,22;840.1,1635,3.3,2,181,25;829.7,1736,2.4,0.7,180,24;820.2,1829,1.1,-1.6,188,21;810.2,1928,0.5,-1.9,183,21;799.6,2034,-0.5,-3.4,178,20;789.5,2134,-2,-8.4,183,19;779.4,2238,-2.3,-8.9,186,18;770,2334,-2.6,-9.1,192,23;760.2,2438,-2.3,-13.5,193,25;750.7,2537,-1.1,-16.8,195,28;739.7,2657,-0.5,-17.1,195,26;730,2760,0,-15.5,192,27;719.5,2878,-1,-11.3,189,27;709.8,2986,-1.9,-8.6,190,28;699.7,3098,-2.7,-9.4,187,26;689.9,3209,-3.4,-9.1,191,30;680.3,3319,-4,-8.9,188,31;669.8,3442,-4.7,-12.4,183,31;659.6,3561,-5.6,-15.5,187,32;650.4,3670,-6.6,-16,185,35;639.5,3801,-7.8,-15.6,180,33;629.8,3921,-8.9,-15.3,185,36;619.7,4043,-10.1,-16,185,36;610.1,4163,-11.2,-15.6,187,35;600.1,4288,-11.7,-15.4,186,37;589.7,4420,-12.5,-16.1,188,38;579,4558,-12.8,-15.8,200,42;569.9,4680,-13.1,-16,201,42;560.1,4810,-13.8,-17,203,38;549.9,4948,-14.7,-18,199,39;539.9,5084,-15.8,-18.9,201,38;530.2,5223,-16.7,-19.7,202,39;519.3,5375,-17.6,-20.7,201,38;510.3,5505,-18.6,-21.7,205,42;500.2,5656,-19.8,-22.5,201,40;489.9,5807,-21.1,-23.4,204,41;479.8,5959,-22.1,-24.5,205,41;469.8,6113,-23.3,-25.9,201,43;460.1,6265,-24.3,-27.2,202,41;449.7,6428,-25.3,-28.7,200,40;439.9,6588,-26.4,-30.1,197,38;429.6,6757,-27.6,-31.9,197,37;420,6916,-28.7,-33.5,191,36;410,7091,-29.9,-34.8,189,37;400,7262,-31.2,-36.3,185,40;390.3,7433,-32.5,-37.6,183,42;380,7623,-33.8,-39.2,185,45;369.9,7807,-34.9,-40.4,187,46;359.6,8000,-36.2,-41.5,191,45;350,8186,-37.3,-42.7,194,45;339.8,8387,-38.9,-44.5,195,49;330.2,8581,-40.6,-46.5,196,50;319.9,8795,-42.5,-48.7,193,51;310,9004,-44.3,-50.8,190,50;300,9220,-46.2,-53,189,52;289.9,9442,-48.3,-54.7,188,51;280,9668,-50.2,-56.9,186,55;269.8,9907,-52.2,-59.4,184,57;260,10141,-54.4,-61.8,183,57;250.1,10386,-56.6,-64,183,60;240.1,10639,-58.6,-65.7,186,62;230.1,10901,-60.5,-67.6,190,57;219.9,11175,-62.4,-69.6,186,53;209.3,11478,-61.5,-69.6,199,60;200,11756,-59.7,-70.1,201,48;190,12075,-58.1,-71.8,209,42;180.1,12406,-58.4,-75.2,207,43;169.9,12765,-59.9,-79.3,219,34;159.9,13136,-60.3,-81.3,219,37;149.9,13530,-59.4,-81.6,221,41;139.8,13961,-59.1,-83.4,235,36;129.9,14410,-59.3,-85.5,231,32;120,14899,-58.9,-87.6,234,38;110,15429,-58.8,-89.3,243,33;102.5,15862,-58.2,-88.9,247,37
+2026-12-16 12|606-1-01105|1024,98,15.4,9.5,253,2;964.1,607,10.7,8.8,230,16;958.9,652,10.3,8.7,218,21;949.8,732,9.7,8.3,208,20;940.1,817,9.1,7.8,222,22;930.2,904,8.3,6.7,220,21;920.3,993,7.7,6.4,229,19;909.9,1085,7.3,6.1,228,16;900.3,1174,5.8,1.8,232,17;889.9,1270,7,-4.5,225,13;880,1363,10.2,-8.5,211,13;869.9,1459,10.4,-11.9,226,13;859.8,1556,10.1,-12.6,240,13;850.3,1647,9.3,-13.4,237,10;839.5,1754,8.7,-12.7,229,16;830.5,1842,8.6,-16.6,231,16;820.4,1941,8.4,-15.5,233,18;810,2046,7.6,-15.6,227,18;799.5,2154,7,-16.5,239,14;790.9,2243,7,-20.3,245,12;779.6,2363,6.8,-17.9,236,17;770.2,2463,6.1,-16.6,233,17;760.2,2566,5.3,-17.2,239,18;750,2675,4.3,-17.9,240,18;740.8,2775,3.5,-18.9,232,20;729.9,2894,2.9,-21.1,230,21;720.5,3002,2.5,-22.1,232,20;710.3,3113,1.9,-22.9,231,22;699.9,3232,1.5,-23.7,220,22;689.5,3353,0.8,-24.9,221,26;680.3,3460,0.3,-25.5,227,26;670.3,3580,-0.1,-27.9,235,25;659.7,3707,-0.7,-22.1,220,24;650.5,3821,-1.4,-18.8,219,27;639.9,3948,-2.6,-19.2,219,28;630.2,4071,-3.5,-19.7,218,30;619.9,4200,-4.5,-19.8,214,30;610.2,4325,-5.4,-21.8,214,25;600,4455,-6.1,-24.9,224,26;590.1,4586,-6.9,-26.5,229,26;579.7,4722,-7.8,-27.5,224,27;570.1,4853,-8.8,-27.7,219,27;560.3,4987,-9.5,-28.3,207,26;550.1,5131,-10.6,-29.7,214,26;540,5271,-11.6,-31.3,214,27;529.8,5416,-12.7,-32.9,209,26;520.2,5557,-13.8,-33.8,207,29;510.2,5702,-15,-34.3,208,32;499.8,5856,-16.2,-32.5,200,38;489.9,6005,-17.6,-31.7,205,41;479.7,6160,-19,-30.5,200,42;470,6319,-20.3,-29.3,199,44;460.4,6473,-21.7,-29.5,201,44;450,6638,-23.2,-30.3,204,45;439.9,6800,-24.5,-30.9,209,44;430.3,6964,-25.7,-31.8,204,46;420,7139,-27.1,-32.5,203,46;410.3,7313,-28.4,-33.9,203,45;399.8,7495,-29.9,-35.6,202,45;390.1,7668,-31.2,-36.9,202,45;380.3,7849,-32.8,-38.7,199,45;370.1,8038,-34.4,-40.4,199,40;359.7,8234,-35.9,-40.9,200,36;350.2,8419,-37.2,-42.2,198,33;339.9,8626,-38.7,-44.4,195,34;329.9,8830,-40.3,-46.6,197,38;319.9,9041,-41.7,-48.5,200,36;310,9251,-43.5,-50.1,201,36;299.7,9479,-45.4,-51.3,205,31;290.2,9695,-47,-52.5,199,30;279.9,9929,-48.8,-55.1,199,27;270,10166,-50.8,-57,207,26;260,10411,-52.5,-59.3,202,25;250.1,10661,-54.4,-61.8,203,23;239.9,10923,-56.7,-64.4,201,26;230.1,11189,-58.8,-66.8,200,25;219.7,11479,-60.9,-69.2,187,33;210,11760,-62.8,-71.1,184,37;199.9,12059,-64.9,-73.7,183,36;190.3,12357,-66,-75.1,197,27;179.6,12711,-64.5,-74.6,241,16;169.9,13052,-63.3,-75.9,258,15;159.9,13426,-64.2,-79.1,246,15;149.9,13824,-63.5,-79.6,233,22;139.9,14250,-62,-80.4,244,32;130,14707,-61.7,-82.5,246,32;119.9,15208,-61.9,-86.1,253,33;110.1,15739,-61.7,-89.6,272,34;102.5,16182,-62.6,-91.9,274,24
+2026-12-16 00|606-1-00365|1025.7,98,9.2,8.6,316,2;958.1,666,9.9,5.9,299,3;955.4,689,9.8,6.5,233,11;949.6,739,9.7,5.6,265,8;939.4,832,9.5,4.7,251,6;929.7,918,9.4,2.7,254,11;920.3,1002,9.2,1.1,249,11;909.5,1098,9.5,-0.8,225,11;899.9,1188,9.8,-3.9,248,14;890.1,1276,10.2,-5.6,235,7;879.8,1375,10.3,-6.9,235,9;869.8,1470,10,-7.6,215,9;860,1561,10,-9.1,214,7;849.9,1662,9.6,-10.5,227,7;839.6,1763,9,-12,231,9;830,1857,9,-15.3,224,9;820,1957,9,-21.7,196,12;810,2059,8.9,-29.9,225,7;799.7,2165,8.4,-29.9,221,10;790.5,2261,7.9,-29.9,221,11;780.1,2369,7.1,-30.7,219,14;769.9,2478,6.4,-31.5,218,13;759.6,2586,5.4,-14,208,12;749.5,2698,4.8,-16.2,229,14;739.4,2808,4.2,-19.3,221,17;729.6,2916,3.9,-14.6,228,15;720,3026,3.3,-11.4,215,13;709.9,3138,2.7,-9.3,217,10;699.7,3257,2.5,-13.6,222,9;689.6,3373,1.7,-12.4,240,12;679.8,3487,0.8,-11.6,236,13;669.9,3604,-0.2,-9.4,232,13;659.5,3730,-1.1,-10.7,227,16;650.3,3840,-1.9,-11.4,215,17;639.9,3969,-2.3,-13,219,15;630.2,4091,-2.9,-14.4,231,18;619.8,4224,-3.6,-17,205,16;609.7,4354,-4.3,-18.9,224,11;599.7,4484,-5.2,-20.3,235,13;589.9,4612,-5.7,-23.2,223,21;579.7,4748,-5.8,-27.9,211,28;569.8,4884,-6.6,-28.9,205,30;559.8,5021,-7.9,-28.7,211,29;550.1,5155,-9.1,-28.8,208,27;539.7,5303,-10.4,-29.4,198,28;529.3,5452,-11.7,-31.2,197,26;519.9,5590,-12.8,-32.5,192,27;509.8,5737,-14.3,-32.6,193,28;500,5885,-15.7,-32.9,195,29;489.9,6037,-17.2,-33.6,186,27;480,6191,-18.8,-34.3,188,28;470.1,6347,-20.2,-35,196,28;460.2,6504,-21.5,-37.3,193,27;449.5,6675,-22,-39.9,203,37;440.3,6828,-22.8,-40.3,198,38;429.9,7008,-24.1,-42,200,41;420,7176,-25.5,-43.1,199,45;410,7352,-27.1,-43.6,197,45;400,7522,-28.6,-44.2,199,44;390,7704,-29.9,-45.7,198,49;380,7892,-31.5,-46.8,198,47;370,8079,-33.2,-48.2,196,46;359.9,8273,-34.9,-49.4,198,46;350,8468,-36.4,-51.3,197,43;340,8667,-37.6,-55.8,201,40;330,8873,-39.4,-58.7,203,41;320,9083,-41.1,-59.4,196,39;309.8,9303,-42.9,-57,192,35;300,9515,-45,-56.4,198,31;289.7,9754,-47,-56.3,200,32;280.2,9974,-48.7,-57.1,197,35;270.1,10215,-50.6,-57.6,198,34;259.9,10461,-52.8,-59.8,202,34;250,10711,-55,-61,210,35;239.9,10973,-57.3,-63.3,213,35;230.2,11233,-59.3,-65,216,39;219.8,11520,-61.6,-67.8,212,41;210.2,11793,-63.7,-70.1,199,39;199.9,12105,-65.9,-72.1,190,45;189.7,12423,-66.3,-72.4,177,51;179.9,12751,-66.7,-73.1,179,49;170.3,13079,-66.9,-73.9,193,42;160,13458,-65.6,-73.7,198,30;149.9,13858,-65.3,-74.9,207,27;139.9,14281,-65.5,-76.7,222,26;129.6,14749,-65.3,-78.1,228,24;120,15227,-64.8,-79.2,246,25;109.9,15765,-65.3,-81.4,258,22;102.5,16194,-65.5,-82.6,243,17
+2026-12-15 12|606-1-01400|1024.6,98,15.9,7.1,118,4;968.9,571,11.6,1.9,50,6;966.1,594,11.5,1.4,356,5;959.6,650,11.2,0.7,354,6;950,731,12.6,-2.2,331,2;940.2,820,12.9,-3.8,339,5;929.7,913,12.8,-4.1,248,1;919.8,1003,12.8,-6.1,274,7;909.9,1095,13,-8.4,247,10;899.5,1193,13.2,-13.4,218,6;890,1279,13.1,-15.6,217,9;879.8,1377,12.5,-17.1,218,7;869.8,1472,11.8,-20.5,192,9;860,1566,11.1,-19.1,224,5;850,1662,10.3,-19.3,206,5;839.7,1764,9.5,-17.9,201,8;830.3,1857,9,-14.4,206,8;820.5,1954,8.3,-13.6,206,9;810.2,2059,7.5,-10.5,214,12;799.8,2164,7,-10.1,204,11;789.6,2269,6.8,-8.2,194,8;780.4,2364,6.2,-6.5,183,10;770.2,2471,5.4,-5.7,208,9;759.8,2583,4.6,-5.5,215,12;750.1,2687,4,-5.5,182,10;739.7,2801,3.8,-6.6,186,12;729.5,2913,3.3,-7.9,194,11;720.4,3013,2.6,-8.7,208,8;710,3132,3,-9.1,199,5;700.3,3242,2.7,-10.1,218,7;690.3,3357,1.9,-11.1,219,9;680.1,3476,1.2,-11.7,207,7;670,3596,0.7,-12.1,230,5;659.9,3716,-0.2,-13,212,7;649.7,3841,-0.4,-15.3,185,5;639.8,3962,-0.8,-16.6,199,5;629.9,4085,-1.6,-17.3,187,7;619.9,4210,-2.4,-18.3,192,8;610,4337,-3.1,-19.3,215,7;599.7,4472,-3.5,-20.7,206,9;589.9,4602,-4.3,-21.7,216,10;580.9,4722,-5.1,-22.6,211,12;570.1,4872,-6.1,-24,212,11;559.5,5017,-6.9,-25.1,210,11;549.9,5149,-7.7,-26.5,212,10;540.1,5288,-8.6,-28.1,211,10;529.8,5438,-9.6,-30.6,201,14;519.9,5580,-10.6,-32.6,207,14;510,5727,-11.7,-34,206,15;500,5878,-13,-34.2,210,16;490,6030,-14.4,-34.7,213,17;479.9,6185,-15.9,-34.7,215,17;469.8,6345,-17.4,-34.4,206,20;459.8,6504,-18.8,-33.9,200,20;449.9,6664,-20.1,-35.1,189,21;439.9,6828,-21.3,-37.1,179,24;429.9,6996,-22.3,-40.1,178,25;420,7167,-23.4,-43.8,173,25;409.9,7341,-24.6,-44.4,164,25;399.9,7517,-26,-45.2,160,26;389.9,7697,-27.6,-45.4,162,27;379.9,7884,-29.2,-45.8,155,25;370,8068,-30.8,-47.3,151,22;359.9,8262,-32.3,-50.2,157,21;350,8454,-33.9,-51.4,159,21;340,8654,-35.6,-51.9,162,24;330.1,8855,-37,-53.3,164,27;319.9,9068,-38.8,-53.4,155,29;309.9,9282,-40.7,-53.5,150,29;300,9499,-42.7,-54.1,146,31;289.9,9723,-44.7,-55.2,142,33;280,9952,-46.8,-56.6,143,32;269.9,10189,-49.2,-58,146,31;259.9,10432,-51.1,-59,152,33;250,10679,-52.4,-61.9,153,31;239.9,10940,-54.6,-65.1,155,29;230,11204,-56.4,-67.7,146,32;220,11477,-58.5,-68.8,140,35;210,11764,-60.7,-70.3,141,38;200,12058,-62.7,-72.3,143,40;190,12366,-64.8,-75.4,139,44;180,12686,-67.3,-77.8,135,44;169.9,13019,-69.8,-79.7,129,42;160.4,13351,-69.5,-79.1,135,39;149.7,13750,-69.2,-79,159,32;139.9,14144,-68.3,-79,178,24;129.9,14576,-67.3,-80,205,20;120,15040,-67.6,-82.6,213,6;109.9,15550,-66.3,-83.1,181,6;102.4,15961,-66.3,-85,182,10`;
+const MES=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+const lab=(y,mo,d,h)=>`${+d} ${MES[mo-1]} ${y} · ${String(h).padStart(2,'0')} UTC`;
+const real=IGRA.split('\n').map(l=>{const[k,r]=l.split('|');const[dt,h]=k.split(' ');const[y,mo,d]=dt.split('-');
+  return{label:lab(y,+mo,d,+h),key:k,src:'IGRA',txt:'PRES,HGHT,TEMP,DWPT,DRCT,SKNT\n'+r.split(';').join('\n')}}).reverse();
+const shList=SH.split('\n').map(l=>{const[k,ser,r]=l.split('|');const[dt,h]=k.split(' ');const[y,mo,d]=dt.split('-');
+  return{label:lab(y,+mo,d,+h),key:k,src:'SH',surf:'XEMA',serial:ser,txt:'PRES,HGHT,TEMP,DWPT,DRCT,SKNT\n'+r.split(';').join('\n')}});
+
+/* lector de la telemetría de SondeHub (JSON de api.v2.sondehub.org/sonde/NÚMERO_DE_SERIE) */
+function shProfile(frames){const tl=Math.max(...frames.map(f=>Date.parse(f.datetime)||0));frames=frames.filter(f=>tl-(Date.parse(f.datetime)||0)<5*3600e3);const seen=new Set(),a=[];for(const f of frames){if(f.alt==null||f.pressure==null||f.temp==null)continue;const k=f.frame??f.datetime;if(seen.has(k))continue;seen.add(k);a.push(f)}
+  a.sort((x,y)=>x.datetime<y.datetime?-1:1);let im=0;a.forEach((f,i)=>{if(f.alt>a[im].alt)im=i});const up=a.slice(0,im+1).filter(f=>f.pressure>=100&&f.pressure<1100);if(up.length<20)return null;
+  const tdh=(t,rh)=>{rh=Math.max(1,Math.min(100,rh));const g=Math.log(rh/100)+17.62*t/(243.12+t);return 243.12*g/(17.62-g)};
+  const bins=new Map(),P0=up[0].pressure;for(const f of up){const b=f.pressure>P0-3?'s':String(Math.round(f.pressure/10)*10);if(!bins.has(b))bins.set(b,[]);bins.get(b).push(f)}
+  const rows=[];for(const fs of bins.values()){const m=k=>{const v=fs.map(f=>f[k]).filter(x=>x!=null);return v.length?v.reduce((q,x)=>q+x,0)/v.length:null};
+    const p=m('pressure'),z=m('alt'),t=m('temp'),rh=m('humidity');let u=0,v=0,nw=0;for(const f of fs){if(f.vel_h!=null&&f.heading!=null){const r=f.heading*Math.PI/180;u+=f.vel_h*Math.sin(r);v+=f.vel_h*Math.cos(r);nw++}}
+    let dir='',spd='';if(nw){u/=nw;v/=nw;spd=Math.round(Math.hypot(u,v)*1.94384);dir=Math.round((Math.atan2(u,v)*180/Math.PI+180+360)%360)}
+    rows.push([+p.toFixed(1),Math.round(z),+t.toFixed(1),rh==null?'':+tdh(t,rh).toFixed(1),dir,spd])}
+  rows.sort((x,y)=>y[0]-x[0]);const d=new Date(up[0].datetime);const h=d.getUTCHours()>=18?0:d.getUTCHours()>=6?12:0;const day=new Date(d.getTime()+(d.getUTCHours()>=18?864e5:0));
+  const y=day.getUTCFullYear(),mo=day.getUTCMonth()+1,dd=day.getUTCDate();
+  return{label:lab(y,mo,dd,h),key:`${y}-${String(mo).padStart(2,'0')}-${String(dd).padStart(2,'0')} ${String(h).padStart(2,'0')}`,src:'SH',serial:String(frames[0].serial||''),start:up[0].datetime,lat0:a[0].lat,lon0:a[0].lon,last:a[a.length-1].datetime,topP:up[up.length-1].pressure,nUp:up.length,rows}}
+
+/* lector de ficheros IGRA v2 (.txt o .zip descargado de NCEI) */
+async function unzip(buf){const dv=new DataView(buf.buffer);if(dv.getUint32(0,true)!==0x04034b50)throw new Error('no es un ZIP');
+  const meth=dv.getUint16(8,true),nl=dv.getUint16(26,true),xl=dv.getUint16(28,true);let csz=dv.getUint32(18,true);const st=30+nl+xl;
+  if(!csz||csz===0xffffffff){let e=buf.length-22;while(e>0&&dv.getUint32(e,true)!==0x06054b50)e--;const cd=dv.getUint32(e+16,true);csz=dv.getUint32(cd+20,true)}
+  const part=buf.slice(st,st+csz);if(meth===0)return new TextDecoder().decode(part);
+  if(typeof DecompressionStream==='undefined')throw new Error('este navegador no puede descomprimir ZIP; descomprímelo y carga el .txt');
+  return await new Response(new Blob([part]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text()}
+function parseIGRA(txt,max){const L=txt.split(/\r?\n/),out=[];const n=v=>{const x=parseInt(v,10);return isNaN(x)||x<=-8888?null:x};
+  for(let i=0;i<L.length;i++){if(L[i][0]!=='#')continue;const p=L[i].trim().split(/\s+/),y=p[1],mo=+p[2],d=p[3],h=+p[4],cnt=+p[6],rows=[];
+    for(let j=i+1;j<=i+cnt&&j<L.length;j++){const l=L[j];const pr=n(l.slice(9,15)),z=n(l.slice(16,21)),t=n(l.slice(22,27)),dp=n(l.slice(34,39)),wd=n(l.slice(40,45)),ws=n(l.slice(46,51));
+      if(pr==null||t==null||pr<10000)continue;rows.push([pr/100,z??'',t/10,dp==null?'':((t-dp)/10).toFixed(1),wd??'',ws==null?'':Math.round(ws/10*1.94384)].join(','))}
+    if(rows.length>=8)out.push({label:lab(y,mo,d,h),key:`${y}-${String(mo).padStart(2,'0')}-${String(d).padStart(2,'0')} ${String(h).padStart(2,'0')}`,src:'IGRA',txt:'PRES,HGHT,TEMP,DWPT,DRCT,SKNT\n'+rows.join('\n')})}
+  return out.slice(-max)}
+
+let S={list:[],sel:0,h:100};
+const samples=[{"label": "Caso histórico · 8 jul 2026 · récord de calor", "ex": true, "src": "HIST", "key": "2026-07-08 12", "desc": "día del récord absoluto de calor en Barcelona, 40,9 °C en el Observatori Fabra", "txt": "PRES,HGHT,TEMP,DWPT,DRCT,SKNT\n1003.9,98,37.9,4,138,5\n1000,134,34.9,5.8,143,5\n981.8,300,33.7,6.5,170,7\n962.6,477,31.3,4.5,149,7\n925,832,29,0.9,82,10\n917.9,900,28.3,1.3,81,11\n904.8,1026,27.3,1.1,80,10\n850,1574,23.4,-0.6,131,6\n841.1,1666,22.6,-0.8,159,5\n799.8,2100,18.5,2.5,251,5\n738.2,2781,13.6,2.2,295,17\n733.4,2836,13.1,2,300,17\n700,3225,9.8,0.9,291,12\n669,3600,6.5,-0.1,310,15\n621.4,4200,1,-2.3,307,12\n606.4,4396,-0.7,-3.1,303,13\n583.3,4705,-3.3,-5.7,300,12\n568.7,4905,-4.1,-10.7,279,18\n544.3,5250,-6,-23.1,285,16\n500.7,5895,-11.3,-16.7,242,14\n500.4,5901,-11.4,-17.1,242,14\n500,5907,-11.3,-17.9,242,14\n488.6,6084,-11.6,-31.4,245,12\n433.3,6995,-17.1,-44,206,1\n432.9,7001,-17.1,-44,207,1\n425.1,7137,-18.1,-44.9,201,1\n400,7589,-21.4,-45.2,347,2\n393.4,7711,-22.6,-45.4,239,0\n383.4,7899,-24,-33,282,3\n362.1,8314,-26.7,-48.9,155,5\n361.2,8331,-26.8,-49,154,5\n332.3,8927,-31.8,-41,127,12\n331,8956,-32.1,-41,128,12\n300,9641,-37.4,-49.8,138,16\n271.5,10322,-42.7,-56.7,125,19\n252.8,10800,-46,-58.1,127,24\n250,10873,-46.6,-57.9,125,24\n233.3,11327,-50.3,-59.9,127,29\n223.5,11607,-52.6,-61.3,126,27\n200,12319,-56.3,-64.3,123,27\n193.6,12524,-57.8,-65.6,126,28\n187.5,12726,-58.2,-65.3,128,21\n180.6,12963,-59.4,-67.7,118,14\n172.6,13248,-56.5,-69.3,126,3\n172.1,13265,-56.5,-69.6,149,2\n162.5,13627,-56.4,-74.9,250,8\n160.9,13693,-56.9,-76.5,243,8\n150,14133,-58.6,-78.3,311,11\n144.4,14374,-58.4,-78.7,340,13\n134.1,14838,-56.5,-78.6,304,13\n130.7,15000,-57.3,-80.7,289,18\n126.7,15197,-58.7,-84.1,305,18\n119.4,15570,-60.3,-85.5,310,17\n100.5,16639,-61.6,-90.6,308,14\n100,16671,-61.8,-90.7,307,14"}, {"label": "Caso histórico · 3 oct 2026 · lluvia torrencial", "ex": true, "src": "HIST", "key": "2026-10-03 12", "desc": "día de lluvia torrencial con récord en Barcelona (213 mm en Can Bruixa, 159,1 mm en el Observatori Fabra); el sondeo termina en 400 hPa", "txt": "PRES,HGHT,TEMP,DWPT,DRCT,SKNT\n1013.1,98,19,18.5,76,8\n1000,210,18,18,95,11\n989.6,300,18.5,17.9,104,15\n932.1,812,15.4,15.4,121,22\n925,877,15,15,120,22\n922.5,900,14.7,14.7,119,22\n850,1590,11.2,11.2,120,23\n799.6,2100,9.1,9.1,127,27\n797.4,2122,9,9,127,28\n700,3189,2,2,124,26\n665.1,3600,-0.2,-0.2,114,27\n636.5,3952,-1.6,-1.6,124,27\n624.3,4107,-2.4,-2.4,130,23\n617,4200,-2.7,-2.7,132,20\n500,5841,-11.5,-11.5,98,12\n401,7499,-22.5,-22.5,164,8"}, {"label": "Caso histórico · 8 mar 2010 · gran nevada", "ex": true, "src": "HIST", "key": "2010-03-08 12", "desc": "día de la gran nevada en Barcelona y en toda Cataluña", "txt": "PRES,HGHT,TEMP,DWPT,DRCT,SKNT\n992,98,0.8,-2.6,310,11\n967,NaN,-1.3,-3.5,NaN,NaN\n960,NaN,0.4,-3.1,NaN,NaN\n952,NaN,-0.3,-4,NaN,NaN\n935,NaN,1,-2.9,NaN,NaN\n925,663,0.2,-3.8,350,17\n874,NaN,-3.5,-4.7,NaN,NaN\n850,1334,-4.5,-5.9,45,24\n781,NaN,-6.7,-8.8,NaN,NaN\n700,2846,-12.7,-17.5,235,16\n692,NaN,-13.3,-19.3,NaN,NaN\n652,NaN,-16.1,-19,NaN,NaN\n625,NaN,-18.7,-28.7,NaN,NaN\n602,NaN,-20.9,-31.9,NaN,NaN\n556,NaN,-25.5,-33.5,NaN,NaN\n532,NaN,-27.1,-54.1,NaN,NaN\n521,NaN,-28.3,-48.3,NaN,NaN\n500,5330,-29.9,-69.9,245,8\n467,NaN,-33.5,-72.5,NaN,NaN\n400,6890,-37.9,-75.9,200,19\n306,NaN,-45.9,-80.9,220,40\n300,8830,-45.1,-80.1,240,40\n253,NaN,-44.1,-80.1,NaN,NaN\n250,10050,-44.5,-80.5,285,40\n203,NaN,-49.5,-83.5,NaN,NaN\n200,11530,-49.1,-83.1,275,40\n189,NaN,-49.7,-83.7,NaN,NaN"}, {"label": "Caso histórico · 28 feb 2019 · episodio de contaminación", "ex": true, "src": "HIST", "key": "2019-02-28 00", "desc": "episodio de contaminación por partículas declarado por la Generalitat, con un potente anticiclón e inversión térmica", "txt": "PRES,HGHT,TEMP,DWPT,DRCT,SKNT\n1014,98,11.8,7.8,150,1\n1000,217,16.2,4.2,285,4\n925,881,15.2,-6.8,295,9\n850,1593,12.4,-14.6,340,5\n700,3184,1,-34,360,16\n500,5800,-16.5,-33.5,335,5\n400,7440,-29.5,-48.5,10,4\n300,9420,-45.7,-64.7,315,5\n250,10610,-55.5,-75.5,270,6\n200,11990,-66.3,-77.3,190,8\n171,NaN,-70.9,-82.9,330,13\n150,13710,-68.5,-81.5,320,16\n100,16200,-63.7,-91.7,25,11"}];
+function loadSaved(){try{return JSON.parse(localStorage.getItem('skewt-bcn')||'[]')}catch(e){return[]}}
+function save(){try{localStorage.setItem('skewt-bcn',JSON.stringify(S.list.filter(x=>!x.ex&&!x.builtin)))}catch(e){}}
+function order(){const ex=S.list.filter(x=>x.ex),rest=S.list.filter(x=>!x.ex);const by=new Map();for(const x of rest){const k=x.key||x.label,o=by.get(k);if(!o||(o.src!=='IGRA'&&x.src==='IGRA'))by.set(k,x)}const u=[...by.values()];u.sort((a,b)=>(b.key||'').localeCompare(a.key||''));S.list=u.slice(0,5).concat(ex)}
+
+/* ================= Diagrama ================= */
+const svg=document.getElementById('sk'),tip=document.getElementById('tip');
+const LAY=[['cape','CAPE / CIN','rgba(232,37,26,.5)',10],['dry','Adiabática seca hasta el NCE','var(--org)',3],['mix','Razón de mezcla desde Td','var(--blu)',3,'dashed'],['par','Parcela saturada','var(--par)',3,'dashed'],['ccl','Construcción NCC y Tc','var(--pur)',3],['frz','Isocero 0 °C','var(--blu)',2,'dotted'],['bg','Líneas de fondo','var(--dry)',2],['wind','Viento','var(--ink)',2]];
+const on={};LAY.forEach(l=>on[l[0]]=true);
+void LAY.map(l=>`<label><input type="checkbox" id="ly-${l[0]}" checked><span class="sw" style="border-color:${l[2]};border-top-width:${l[3]}px;border-top-style:${l[4]||'solid'}"></span>${l[1]}</label>`).join('');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+let cur=null,geo=null;
+function zoomFocus(){if(!cur||mode==='todo')return null;const{lv,r}=cur,s=lv[0],P=r.parcel,L=r.lcl,T=p=>interp(lv,'t',p),TD=p=>interp(lv,'td',p);
+  const F=[];const add=(t,p)=>{if(isFinite(t)&&isFinite(p)&&p>0)F.push([t,p])};const env=(p1,p2)=>{for(const l of lv)if(l.p<=p1&&l.p>=p2){add(l.t,l.p)}};
+  const path=(p1,p2)=>{for(const q of r.path)if(q.p<=p1&&q.p>=p2)add(q.t,q.p)};
+  const start=()=>{add(P.t,P.p);add(P.td,P.p);add(L.t,L.p)};
+  switch(mode){
+    case'nce':start();break;
+    case'ncc':start();if(r.ccl){add(r.ccl.t,r.ccl.p);add(r.tc,P.p);env(P.p,r.ccl.p)}break;
+    case'ncl':start();if(r.lfc){path(L.p,r.lfc-40);add(T(r.lfc),r.lfc)}else{path(L.p,500);env(P.p,500)}break;
+    case'ne':case'cape':start();if(r.el){path(L.p,r.el);env(P.p,r.el);add(T(r.el),r.el)}else{path(L.p,400);env(P.p,400)}break;
+    case'iso':{const p=pAtCross(lv,'t',0);add(s.t,s.p);if(p){add(0,p);env(s.p,p)}else env(s.p,500);break}
+    case'wbz':{const twl=lv.filter(l=>isFinite(l.td)&&l.p>=300).map(l=>({p:l.p,tw:wetBulb(l.p,l.t,l.td)}));const p=pAtCross(twl,'tw',0);const Ls=lcl(s.p,s.t,s.td);
+      add(s.t,s.p);add(s.td,s.p);add(Ls.t,Ls.p);for(const q of twl)if(!p||q.p>=p-30)add(q.tw,q.p);if(p)add(0,p);break}
+    case'li':start();path(L.p,500);add(T(500),500);break;
+    case'si':if(isFinite(TD(850))){const L8=lcl(850,T(850),TD(850));add(T(850),850);add(TD(850),850);add(L8.t,L8.p);add(moist(L8.p,L8.t,500),500);add(T(500),500)}break;
+    case'k':add(T(850),850);add(TD(850),850);add(T(700),700);add(TD(700),700);add(T(500),500);break;
+    case'tt':add(T(850),850);add(TD(850),850);add(T(500),500);break;
+    case'lr':add(T(850),850);add(T(500),500);add(r.t5d,500);add(r.t5m,500);break;
+    case'pw':add(s.t,s.p);for(const l of lv)if(l.p>=300&&isFinite(l.td))add(l.td,l.p);add(T(300),300);break;
+    case'shear':if(r.sh&&r.sh.p6){env(s.p,r.sh.p6-20)}else env(s.p,300);break;
+    case'capas':{add(s.t,s.p);add(s.td,s.p);const L2=[...r.clouds.map(c=>[c.b.p,c.t.p]),...r.inv.map(v=>[v.b.p,v.t.p])];
+      for(const[a,b]of L2)for(const l of lv)if(l.p<=a+10&&l.p>=b-10){add(l.t,l.p);if(isFinite(l.td))add(l.td,l.p)}
+      if(!L2.length)env(s.p,300);break}}
+  if(F.length<2)return null;
+  const lp=F.map(q=>Math.log(q[1]));let hi=Math.max(...lp),lo=Math.min(...lp);const minSpan=Math.log(1.05);
+  if(hi-lo<minSpan){lo=hi-minSpan}
+  const pad=(hi-lo)*0.16;let PB=Math.exp(hi+Math.max((hi-lo)*0.075,Math.log(1.01))),PT=Math.exp(lo-pad*1.3);
+  return{PB:Math.min(1060,PB),PT:Math.max(80,PT),F}}
+function zoomTop(){if(!cur||mode==='todo')return 100;const{lv,r}=cur;const s0=lv[0].p;
+  const lim=p=>Math.max(300,Math.min(s0-180,p));
+  switch(mode){case'nce':return lim(r.lcl.p-120);case'ncc':return lim(Math.min(r.lcl.p,r.ccl?r.ccl.p:r.lcl.p)-120);
+    case'iso':{const p=pAtCross(lv,'t',0);return p?lim(p-120):400}
+    case'wbz':{const twl=lv.filter(l=>isFinite(l.td)&&l.p>=300).map(l=>({p:l.p,tw:wetBulb(l.p,l.t,l.td)}));const p=pAtCross(twl,'tw',0);return p?lim(p-120):400}
+    case'li':case'si':case'k':case'tt':case'lr':return 450;case'pw':return 270;
+    case'shear':return r.sh&&r.sh.p6?Math.max(100,Math.min(s0-180,r.sh.p6-110)):300;
+    case'ncl':return r.lfc?Math.max(100,Math.min(s0-180,r.lfc-150)):100;
+    case'capas':{const tops=[...r.clouds.map(c=>c.t.p),...r.inv.map(v=>v.t.p)];return tops.length?Math.max(100,Math.min(s0-180,Math.min(...tops)-150)):100}
+    case'ne':case'cape':return r.el?Math.max(100,Math.min(s0-180,r.el-120)):100;
+    default:return 100}}
+function guideNeed(){const g=document.getElementById('guide');if(!g||g.hidden||mode==='todo'||!g.lastElementChild)return 0;
+  const need=g.lastElementChild.getBoundingClientRect().bottom-g.getBoundingClientRect().top+14;const lg=document.querySelector('.legend');
+  return Math.round(need-(lg?lg.offsetHeight+10:0)-16)}
+function draw(){
+  if(!cur)return;const{lv,r}=cur;
+  const W=svg.clientWidth||700,H0=Math.round(Math.max(420,Math.min(780,W*1.08,(innerHeight||800)-150))),H=Math.max(H0,guideNeed());svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.style.height=H+'px';
+  const ml=38,mr=on.wind?54:12,mt=10,mb=26,pw=W-ml-mr,ph=H-mt-mb,Z=zoomFocus(),PB=Z?Z.PB:1050,PT=Z?Z.PT:zoomTop(),LB=Math.log(PB),LR=Math.log(PB/PT);
+  let Tmin=-40,Tspan=Math.max(60,Math.min(90,pw/6.5));
+  if(Z){const yb=p=>(LB-Math.log(p))/LR*0.9;const U=()=>Z.F.map(q=>q[0]/Tspan+yb(q[1]));
+    const B=Z.F.map(q=>yb(q[1])),Tq=Z.F.map(q=>q[0]);const spanA=A=>{let lo=1e9,hi=-1e9;for(let i=0;i<B.length;i++){const u=Tq[i]*A+B[i];if(u<lo)lo=u;if(u>hi)hi=u}return hi-lo};
+    let best=null,bestS=1e9,bestA=1/60;for(let k=0;k<=240;k++){const A=Math.exp(Math.log(1/3)+k/240*(Math.log(1/120)-Math.log(1/3)));const sp=spanA(A);if(sp<=0.64){best=A;break}if(sp<bestS){bestS=sp;bestA=A}}
+    const A=best??bestA;Tspan=1/A;const us=U();const sp=Math.max(...us)-Math.min(...us);Tmin=Tspan*(Math.min(...us)-Math.max(0.12,(1-sp)/2-0.03))}
+  else if(PT>100){const yb=p=>(LB-Math.log(p))/LR*0.9;const U=()=>{const us=[];for(const l of lv){if(l.p<PT)continue;us.push(l.t/Tspan+yb(l.p));if(isFinite(l.td))us.push(l.td/Tspan+yb(l.p))}return us};
+    for(let k=0;k<8;k++){const us=U();const lo=Math.min(...us),hi=Math.max(...us);const spanT=(hi-lo);Tspan=Math.min(120,Math.max(20,Tspan*spanT/0.8))}
+    const us=U();Tmin=Tspan*(Math.min(...us)-0.1)}
+  const y=p=>mt+ph-(LB-Math.log(p))/LR*ph;
+  const x=(t,p)=>ml+(t-Tmin)/Tspan*pw+(LB-Math.log(p))/LR*ph*(pw/ph)*0.9;
+  geo={x,y,ml,mr,mt,mb,pw,ph,W,H,Tmin,Tspan,LB,LR};
+  const pts=a=>a.filter(q=>isFinite(q[0])&&isFinite(q[1])).map(q=>q[0].toFixed(1)+','+q[1].toFixed(1)).join(' ');
+  const PL=(a,st,extra='')=>`<polyline fill="none" points="${pts(a)}" ${st} ${extra}/>`;
+  let o=`<defs><clipPath id="cl"><rect x="${ml}" y="${mt}" width="${pw}" height="${ph}"/></clipPath></defs><g clip-path="url(#cl)">`;
+  const WS=Tspan<45?[0.4,0.6,1,1.5,2,3,4,5,6,7,8,9,10,12,14,16,18,20,24]:[0.4,1,2,4,7,10,16,24];const ps=[];const pStep=Math.max(2,Math.min(10,(PB-PT)/80));for(let p=PB;p>=PT;p-=pStep)ps.push(p);
+  if(on.bg){
+    const thS=Tspan<22?2:Tspan<45?5:10;for(let th=240;th<=470;th+=thS)o+=PL(ps.map(p=>[x(tFromTheta(th,p),p),y(p)]),'stroke="var(--dry)" stroke-width="1"');
+    for(let tw=-24;tw<=36;tw+=(Tspan<22?1:Tspan<45?2:4)){const a=[];let t=moist(1000,tw,PB);let pp=PB;for(const p of ps){t=moist(pp,t,p);pp=p;a.push([x(t,p),y(p)]);if(p<200)break}o+=PL(a,'stroke="var(--wet)" stroke-width="1"')}
+    for(const w of WS){const a=[];for(let p=PB;p>=Math.max(500,PT-10);p-=5)a.push([x(tdFromW(p,w/1000),p),y(p)]);o+=PL(a,'stroke="var(--mix)" stroke-width="1" stroke-dasharray="4 4"')}
+  }
+  const tStep=Tspan<22?2:Tspan<45?5:10;for(let t=Math.floor((Tmin-2*Tspan)/tStep)*tStep;t<=Tmin+2*Tspan;t+=tStep)o+=`<line x1="${x(t,PB)}" y1="${y(PB)}" x2="${x(t,PT)}" y2="${y(PT)}" stroke="${t===0?'var(--blu)':'var(--iso)'}" stroke-width="1" ${false?'stroke-dasharray="2 3"':''}/>`;
+  const pTicks=(LR<Math.log(1.5)?[1050,1025,1000,975,950,925,900,875,850,825,800,775,750,725,700,675,650,625,600,575,550,525,500,475,450,425,400,375,350,325,300,275,250]:LR<Math.log(2.6)?[1050,1000,950,900,850,800,750,700,650,600,550,500,450,400,350,300,250,200]:[1000,925,850,700,600,500,400,300,250,200,150,100]).filter(p=>p>=PT&&p<=PB);for(const p of pTicks)o+=`<line x1="${ml}" x2="${ml+pw}" y1="${y(p)}" y2="${y(p)}" stroke="var(--iso)"/>`;
+  // CAPE / CIN
+  const pa=r.path;
+  if(false){
+    const seg=(lo,hi)=>pa.filter(q=>q.p<=hi&&q.p>=lo);
+    if(r.el){const s=seg(r.el,r.lfc);if(s.length>1)o+=`<polygon points="${pts(s.map(q=>[x(q.t,q.p),y(q.p)]).concat(s.slice().reverse().map(q=>[x(q.te,q.p),y(q.p)])))}" fill="rgba(232,37,26,.28)"/>`}
+    const c=seg(r.lfc,r.parcel.p).filter(q=>q.t<q.te);if(c.length>1)o+=`<polygon points="${pts(seg(r.lfc,r.parcel.p).map(q=>[x(Math.min(q.t,q.te),q.p),y(q.p)]).concat(seg(r.lfc,r.parcel.p).reverse().map(q=>[x(q.te,q.p),y(q.p)])))}" fill="rgba(29,111,214,.28)"/>`}
+  // construcciones NCE
+  const P=r.parcel,L=r.lcl,w0=wsat(P.p,P.td);
+  const sub=(a,b,f)=>{const q=[];for(let p=a;p>=b;p-=5)q.push([x(f(p),p),y(p)]);q.push([x(f(b),b),y(b)]);return q};
+  const td_=false;
+  if(td_&&on.dry)o+=PL(sub(P.p,L.p,p=>tFromTheta(theta(P.p,P.t),p)),'stroke="var(--org)" stroke-width="2.4"');
+  if(td_&&on.mix)o+=PL(sub(P.p,L.p,p=>tdFromW(p,w0)),'stroke="var(--blu)" stroke-width="2.2" stroke-dasharray="6 4"');
+  if(td_&&on.par)o+=PL(pa.filter(q=>q.p<=L.p).map(q=>[x(q.t,q.p),y(q.p)]),'stroke="var(--par)" stroke-width="2" stroke-dasharray="7 4"');
+  if(td_&&on.ccl&&r.ccl){const s0=lv[0];o+=PL(sub(s0.p,r.ccl.p,p=>tdFromW(p,r.wm)),'stroke="var(--pur)" stroke-width="2" stroke-dasharray="3 3"');o+=PL(sub(s0.p,r.ccl.p,p=>tFromTheta(theta(r.ccl.p,r.ccl.t),p)),'stroke="var(--pur)" stroke-width="2"');
+    o+=`<circle cx="${x(r.tc,s0.p)}" cy="${y(s0.p)}" r="5" fill="var(--pur)"/>`}
+  // curva de estado
+  o+=PL(lv.map(l=>[x(l.t,l.p),y(l.p)]),'stroke="var(--red)" stroke-width="5" stroke-linejoin="round"');
+  o+=PL(lv.filter(l=>isFinite(l.td)).map(l=>[x(l.td,l.p),y(l.p)]),'stroke="var(--td)" stroke-width="2.4" stroke-linejoin="round"');
+  o+='</g>';
+  if(mode!=='todo')o+=`<g clip-path="url(#cl)">${guideSvg({x,y,PL,pts,sub,ml,mt,pw,ph,PB,PT})}</g>`;
+  // marcas de niveles
+  const mk=(p,t,txt,col)=>{if(!p||p<PT)return'';const X=x(t,p),Y=y(p);return`<line x1="${X-14}" x2="${X+14}" y1="${Y}" y2="${Y}" stroke="${col}" stroke-width="3"/><text x="${X+18}" y="${Y+4}" font-size="13" font-weight="700" fill="${col}" paint-order="stroke" stroke="var(--chart)" stroke-width="4">${txt}</text>`};
+  if(td_)o+=mk(L.p,L.t,'NCE','var(--org)');
+  if(td_&&r.ccl&&on.ccl)o+=mk(r.ccl.p,r.ccl.t,'NCC','var(--pur)')+`<text x="${x(r.tc,lv[0].p)+8}" y="${y(lv[0].p)-8}" font-size="13" font-weight="700" fill="var(--pur)" paint-order="stroke" stroke="var(--chart)" stroke-width="4">Tc ${r.tc.toFixed(1)}°</text>`;
+  if(td_&&r.lfc)o+=mk(r.lfc,interp(lv,'t',r.lfc),'NCL','var(--red)');
+  if(td_&&r.el)o+=mk(r.el,interp(lv,'t',r.el),'NE','var(--red)');
+  // ejes
+  o+=`<rect x="${ml}" y="${mt}" width="${pw}" height="${ph}" fill="none" stroke="var(--line)"/>`;
+  for(const p of pTicks)o+=`<text x="${ml-4}" y="${y(p)+4}" font-size="11" text-anchor="end" fill="var(--mute)">${p}</text>`;
+  for(let t=Math.floor((Tmin-Tspan)/tStep)*tStep;t<=Tmin+2*Tspan;t+=tStep){const X=x(t,PB);if(X>ml-1&&X<ml+pw+1)o+=`<text x="${X}" y="${H-8}" font-size="11" text-anchor="middle" fill="var(--mute)">${t}°</text>`}
+  const pL=Math.max(PT,500)<PB-40?Math.exp((Math.log(PB)+Math.log(Math.max(PT,500)))/2):560;if(on.bg)for(const w of (Tspan<45?WS:[1,4,10,24])){const X=x(tdFromW(pL,w/1000),pL);if(X>ml&&X<ml+pw)o+=`<text x="${X}" y="${y(pL)}" font-size="10" text-anchor="middle" fill="var(--blu)" paint-order="stroke" stroke="var(--chart)" stroke-width="3">${w}</text>`}
+  // viento
+  if(on.wind){const wx=W-mr/2;let lastY=-99;o+=`<line x1="${wx}" x2="${wx}" y1="${mt}" y2="${mt+ph}" stroke="var(--iso)"/>`;
+    for(const l of lv){if(!isFinite(l.s)||l.p<PT||l.p>PB)continue;const Y=y(l.p);if(Math.abs(Y-lastY)<22)continue;lastY=Y;o+=barb(wx,Y,l.d,l.s)}}
+  // unidades de los ejes
+  {const st='font-size="12" font-weight="600" fill="var(--mute)" paint-order="stroke" stroke="var(--chart)" stroke-width="4"';
+   const yS=y(lv[0].p),tY=yS>mt+ph-22?yS-8:mt+ph-6;o+=`<text x="${ml+8}" y="${tY}" ${st}>Temperatura (°C)</text><text transform="translate(${ml+18},${mt+8}) rotate(-90)" text-anchor="end" ${st}>Presión (hPa)</text>`}
+  // cursor
+  o+=`<line id="hx" x1="${ml}" x2="${ml+pw}" stroke="var(--ink)" stroke-width="1" opacity="0"/>`;
+  svg.innerHTML=o}
+
+function barb(cx,cy,d,s){if(s<2.5)return`<circle cx="${cx}" cy="${cy}" r="3" fill="none" stroke="var(--ink)"/>`;
+  const L=24,r=(d)*Math.PI/180,ux=Math.sin(r),uy=-Math.cos(r);const ex=cx+ux*L,ey=cy+uy*L;let o=`<line x1="${cx}" y1="${cy}" x2="${ex}" y2="${ey}" stroke="var(--ink)" stroke-width="1.4"/>`;
+  let v=Math.round(s/5)*5,pos=0;const px=-uy,py=ux;const at=k=>[ex-ux*k,ey-uy*k];
+  while(v>=50){const[a,b]=at(pos),[c,e]=at(pos+6);o+=`<polygon points="${a},${b} ${c},${e} ${a+px*10},${b+py*10}" fill="var(--ink)"/>`;v-=50;pos+=8}
+  while(v>=10){const[a,b]=at(pos);o+=`<line x1="${a}" y1="${b}" x2="${a+px*11+ux*3}" y2="${b+py*11+uy*3}" stroke="var(--ink)" stroke-width="1.4"/>`;v-=10;pos+=4}
+  if(v>=5){if(pos===0)pos=4;const[a,b]=at(pos);o+=`<line x1="${a}" y1="${b}" x2="${a+px*6+ux*1.5}" y2="${b+py*6+uy*1.5}" stroke="var(--ink)" stroke-width="1.4"/>`}
+  return o}
+
+/* ================= Construcciones guiadas ================= */
+let mode='todo',step=0;
+const GLIST=[['todo','Solo el sondeo'],['nce','NCE'],['ncc','NCC y Tc'],['ncl','NCL'],['ne','NE'],['cape','CAPE y CIN'],['iso','Isocero'],['wbz','Cero húmedo y cota de nieve'],['li','Lifted Index'],['si','Showalter'],['k','Índice K'],['tt','Total Totals'],['lr','Gradiente térmico'],['pw','Agua precipitable'],['shear','Cizalladura'],['capas','Capas y niebla']];
+function pAtCross(lv,key,val){for(let i=1;i<lv.length;i++){const a=lv[i-1],b=lv[i];if(isFinite(a[key])&&isFinite(b[key])&&(a[key]-val)*(b[key]-val)<=0&&a[key]!==b[key]){const f=(a[key]-val)/(a[key]-b[key]);return Math.exp(Math.log(a.p)+f*(Math.log(b.p)-Math.log(a.p)))}}return null}
+function guideDefs(){
+  const{lv,r}=cur,s=lv[0],P=r.parcel,L=r.lcl,A=r.agl,w0=wsat(P.p,P.td),th=theta(P.p,P.t),T=p=>interp(lv,'t',p),TD=p=>interp(lv,'td',p);
+  const DON=P.h>100?`en el nivel inicial (${P.h} m)`:'en superficie';
+  const ORG='var(--org)',BLU='var(--blu)',PUR='var(--pur)',RED='var(--red)',TDC='var(--td)',INK='var(--par)';
+  const nceSteps=(fade)=>[
+    {d:`Punto de partida (${P.h>100?'nivel inicial a '+P.h+' m':'superficie'}): \\(T=${fm(P.t)}\\,{}^{\\circ}\\mathrm{C}\\) y \\(T_d=${fm(P.td)}\\,{}^{\\circ}\\mathrm{C}\\) a ${f0(P.p)} hPa.`,g:g=>g.dot(P.t,P.p,RED,'T')+g.dot(P.td,P.p,TDC,'Td')},
+    {d:`Desde T, sube por la adiabática seca: la parcela conserva su temperatura potencial (\\(\\theta = ${fm(th)}\\ \\mathrm{K}\\)) y se enfría unos 9,8 °C por kilómetro.`,g:g=>g.dry(P.p,L.p,th,ORG)},
+    {d:`Desde \\(T_d\\), sube por la línea de razón de mezcla (\\(r=${fm(w0*1000)}\\ \\mathrm{g/kg}\\)): mientras no condensa, la parcela conserva su vapor.`,g:g=>g.mix(P.p,L.p,w0,BLU)},
+    {d:`Las dos líneas se cortan en el <b>NCE</b>: ${f0(L.p)} hPa, ${m(A(L.p))} sobre el suelo y ${f1(L.t)} °C. Ahí la parcela se satura: es la base de las nubes formadas por ascenso forzado.`,g:g=>g.lvl(L.p,L.t,'NCE',ORG)}];
+  const pathUp=(top)=>g=>g.path(r.path.filter(q=>q.p<=L.p&&q.p>=top),INK);
+  const fzp=pAtCross(lv,'t',0);
+  // perfil de bulbo húmedo
+  const twl=lv.filter(l=>isFinite(l.td)&&l.p>=300).map(l=>({p:l.p,tw:wetBulb(l.p,l.t,l.td)}));
+  const wSfc=twl.length&&twl[0].tw<=0;const wbzP=wSfc?null:pAtCross(twl,'tw',0);
+  const Ls=lcl(s.p,s.t,s.td);const tws=wetBulb(s.p,s.t,s.td);
+  const has850=isFinite(T(850))&&isFinite(TD(850)),L8=has850?lcl(850,T(850),TD(850)):null,t5si=has850?moist(L8.p,L8.t,500):NaN;
+  const pwPts=[[s.p,'superficie'],[850,'850 hPa'],[700,'700 hPa'],[500,'500 hPa'],[300,'300 hPa']].filter(q=>q[0]<=s.p&&(q[0]===s.p||q[0]<s.p-15)&&isFinite(TD(q[0]))).map(q=>({p:q[0],n:q[1],td:TD(q[0]),r:wsat(q[0],TD(q[0]))*1000}));
+  const SH=r.sh&&isFinite(r.sh.u6)&&r.sh.p6?r.sh:null;
+  const dirS=(u,v)=>{const sp=Math.hypot(u,v),d=(Math.atan2(-u,-v)*180/Math.PI+360)%360;const N=['norte','nordeste','este','sudeste','sur','sudoeste','oeste','noroeste'][Math.round(d/45)%8];return `viento del ${N} (${f0(d)}°) de ${f0(sp)} kt`};
+  const spr=s.t-s.td,inv0=r.inv.find(v=>v.b===lv[0]||v.b.z-s.z<150),fogR=spr<=1.5&&(s.s??0)<8?2:spr<3?1:0;
+  const D={
+  nce:{t:'NCE · nivel de condensación por elevación',steps:nceSteps()},
+  ncc:{t:'NCC y temperatura de disparo Tc',steps:[
+    {d:`Parte del punto de rocío ${DON}: \\(T_d=${fm(P.td)}\\,{}^{\\circ}\\mathrm{C}\\) a ${f0(P.p)} hPa, que corresponde a una razón de mezcla \\(r=${fm(r.wm*1000)}\\ \\mathrm{g/kg}\\).`,g:g=>g.dot(P.td,P.p,TDC,'Td')+g.dot(P.t,P.p,RED,'T')},
+    {d:`Sube por la línea de razón de mezcla que pasa por \\(T_d\\) hasta que corte la curva de temperatura del entorno.`,g:g=>r.ccl?g.mix(P.p,r.ccl.p,r.wm,PUR):''},
+    {d:r.ccl?`El corte es el <b>NCC</b>: ${f0(r.ccl.p)} hPa, ${m(A(r.ccl.p))} sobre el suelo. Es la base de los cúmulos que nacen por calentamiento del suelo.`:'La línea no corta la curva de temperatura: no hay NCC.',g:g=>r.ccl?g.lvl(r.ccl.p,r.ccl.t,'NCC',PUR):''},
+    {d:r.ccl?`Desde el NCC, baja por la adiabática seca hasta ${P.h>100?'el nivel inicial':'la presión de superficie'}: <b>\\(T_c=${fm(r.tc)}\\,{}^{\\circ}\\mathrm{C}\\)</b>, la temperatura mínima ${P.h>100?'que debe alcanzar el aire en el nivel inicial':'en superficie'} para que se formen cúmulos. ${r.tc>P.t+0.3?`Ahora hay ${f1(P.t)} °C: faltan ${f1(r.tc-P.t)} °C de calentamiento para que se formen cúmulos.`:`El aire ya está a ${f1(P.t)} °C: se pueden formar cúmulos.`}`:'',g:g=>r.ccl?g.dry(P.p,r.ccl.p,theta(r.ccl.p,r.ccl.t),PUR)+g.dot(r.tc,P.p,PUR,'Tc'):''}]},
+  ncl:{t:'NCL · nivel de convección libre',steps:[
+    {d:`Construye el NCE como en su apartado: adiabática seca desde T y razón de mezcla desde Td. NCE a ${f0(L.p)} hPa.`,g:g=>g.dry(P.p,L.p,th,ORG)+g.mix(P.p,L.p,w0,BLU)+g.lvl(L.p,L.t,'NCE',ORG)},
+    {d:`Por encima del NCE la parcela está saturada y sigue la adiabática saturada (línea discontinua): se enfría más despacio porque libera calor latente al condensar.`,g:pathUp(100)},
+    {d:r.lfc?`La parcela pasa a ser más cálida que el entorno (en temperatura virtual) a <b>${f0(r.lfc)} hPa</b>, ${m(A(r.lfc))} sobre el suelo: es el <b>NCL</b>. Desde ahí asciende sola, sin necesidad de empuje.`:`La adiabática saturada queda siempre a la izquierda de la curva de temperatura: la parcela es más fría que el entorno y <b>no hay NCL</b>. La atmósfera es estable para esta parcela.`,g:g=>r.lfc?g.lvl(r.lfc,T(r.lfc),'NCL',RED):''}]},
+  ne:{t:'NE · nivel de equilibrio',steps:[
+    {d:`Traza la trayectoria completa de la parcela: adiabática seca hasta el NCE y adiabática saturada por encima.`,g:g=>g.dry(P.p,L.p,th,ORG)+pathUp(100)(g)+(r.lfc?g.lvl(r.lfc,T(r.lfc),'NCL',RED):'')},
+    {d:r.el?`Por encima del NCL la parcela es más cálida que el entorno. Vuelve a cortar la curva de temperatura a <b>${f0(r.el)} hPa</b> (${m(zAt(lv,r.el))} de altitud): es el <b>NE</b>, la altura aproximada de la cima de los cumulonimbos.`:'Sin NCL no hay nivel de equilibrio: la parcela no llega a ascender libremente.',g:g=>r.el?g.lvl(r.el,T(r.el),'NE',RED):''}]},
+  cape:{t:'CAPE y CIN',steps:[
+    {d:`Traza la trayectoria de la parcela y compárala con la curva de temperatura del entorno.`,g:g=>g.dry(P.p,L.p,th,ORG)+pathUp(100)(g)},
+    {d:r.lfc?`El área entre el nivel inicial y el NCL donde la parcela es más fría que el entorno es la <b>CIN = ${f0(r.cin)} J/kg</b> (en azul): la energía necesaria para llevarla hasta el NCL.`:'Sin NCL, la parcela es más fría que el entorno en casi toda la columna: no hay energía disponible.',g:g=>r.lfc?g.area(r.lfc,P.p,'rgba(29,111,214,.32)',true)+g.lvl(r.lfc,T(r.lfc),'NCL',RED):''},
+    {d:r.lfc&&r.el?`El área entre el NCL y el NE, donde la parcela es más cálida, es la <b>CAPE = ${f0(r.cape)} J/kg</b> (en rojo). La velocidad teórica máxima de las corrientes ascendentes es:\\[w_{max}=\\sqrt{2\\cdot \\mathrm{CAPE}}\\approx ${f0(Math.sqrt(2*r.cape))}\\ \\mathrm{m/s}\\]`:'CAPE = 0 J/kg.',g:g=>r.lfc&&r.el?g.area(r.el,r.lfc,'rgba(232,37,26,.32)',false)+g.lvl(r.el,T(r.el),'NE',RED):''}]},
+  iso:{t:'Isocero · nivel de 0 °C',steps:[
+    {d:`Localiza la isoterma de 0 °C: en el Skew-T está inclinada 45° hacia la derecha, como todas las isotermas.`,g:g=>g.iso0()},
+    {d:fzp?`La curva de temperatura la cruza a <b>${f0(fzp)} hPa</b>, ${m(zAt(lv,fzp))} de altitud: es el nivel de congelación. ${r.fz.length>1?'Hay más de un cruce: existe una capa cálida en altura.':''}`:'La curva de temperatura no cruza 0 °C en el sondeo.',g:g=>fzp?g.lvl(fzp,0,'0 °C',BLU):''}]},
+  wbz:{t:'Cero de bulbo húmedo y cota de nieve',steps:[
+    {d:`Ejemplo en superficie (regla de Normand): sube por la adiabática seca desde T y por la razón de mezcla desde Td hasta el NCE (${f0(Ls.p)} hPa)…`,g:g=>g.dry(s.p,Ls.p,theta(s.p,s.t),ORG)+g.mix(s.p,Ls.p,wsat(s.p,s.td),BLU)},
+    {d:`…y baja por la adiabática saturada hasta la presión de partida: la temperatura de bulbo húmedo en superficie es ${f1(tws)} °C.`,g:g=>g.moistLine(Ls.p,Ls.t,s.p,INK)+g.dot(tws,s.p,INK,'Tw')},
+    {d:`Repitiendo en cada nivel se obtiene el perfil de bulbo húmedo (línea morada), entre la temperatura y el punto de rocío.`,g:g=>g.path(twl.map(q=>({p:q.p,t:q.tw})),PUR,'0')},
+    {d:wSfc?`La temperatura de bulbo húmedo ya es de ${f1(twl[0].tw)} °C en superficie, por debajo de 0 °C: los copos no llegan a fundirse y, con precipitación, <b>la nieve puede llegar hasta el nivel del mar</b>.`:wbzP?`Cruza 0 °C a <b>${f0(wbzP)} hPa</b>, ${m(zAt(lv,wbzP))} de altitud: es el cero de bulbo húmedo. Con precipitación, la nieve suele llegar unos 300 m más abajo: <b>cota de nieve \\(\\approx\\) ${m(Math.max(0,zAt(lv,wbzP)-300))}</b>.`:'El perfil de bulbo húmedo no cruza 0 °C por debajo de 300 hPa.',g:g=>g.iso0()+(wbzP?g.lvl(wbzP,0,'Tw = 0',PUR):'')}]},
+  li:{t:'Lifted Index (LI)',steps:[
+    {d:`Eleva la parcela desde ${P.h>100?'el nivel inicial ('+P.h+' m)':'la superficie'} hasta 500 hPa: adiabática seca hasta el NCE y saturada por encima.`,g:g=>g.dry(P.p,L.p,th,ORG)+g.path(r.path.filter(q=>q.p<=L.p&&q.p>=500),INK)},
+    {d:`En 500 hPa el entorno está a ${f1(T(500))} °C y la parcela a ${f1(r.tAt(500))} °C. La diferencia entre las dos es el índice:\\[\\mathrm{LI}=T_{500}-T_{p,500}=${fm(T(500))}-${pm(r.tAt(500))}=${fm(r.li)}\\,{}^{\\circ}\\mathrm{C}\\]${r.li<0?'Negativo: la parcela llega más cálida, la atmósfera es inestable.':'Positivo: la parcela llega más fría, la atmósfera es estable.'}`,g:g=>g.cmp(500,T(500),r.tAt(500),'LI')}]},
+  si:{t:'Índice de Showalter (SI)',steps:[
+    {d:has850?`Parte de 850 hPa: \\(T=${fm(T(850))}\\,{}^{\\circ}\\mathrm{C}\\) y \\(T_d=${fm(TD(850))}\\,{}^{\\circ}\\mathrm{C}\\).`:'Faltan datos en 850 hPa.',g:g=>has850?g.dot(T(850),850,RED,'T')+g.dot(TD(850),850,TDC,'Td'):''},
+    {d:has850?`Sube hasta su NCE (${f0(L8.p)} hPa) por la adiabática seca y la razón de mezcla.`:'',g:g=>has850?g.dry(850,L8.p,theta(850,T(850)),ORG)+g.mix(850,L8.p,wsat(850,TD(850)),BLU)+g.lvl(L8.p,L8.t,'NCE 850',ORG):''},
+    {d:has850?`Continúa por la adiabática saturada hasta 500 hPa: llega a ${f1(t5si)} °C.`:'',g:g=>has850?g.moistLine(L8.p,L8.t,500,INK):''},
+    {d:has850?`El índice es la diferencia en 500 hPa:\\[\\mathrm{SI}=T_{500}-T_{p,500}=${fm(T(500))}-${pm(t5si)}=${fm(r.si)}\\,{}^{\\circ}\\mathrm{C}\\]${r.si<0?'Negativo: tormentas probables.':r.si<3?'Entre 0 y 3: chubascos posibles.':'Mayor que 3: tormentas improbables.'}`:'',g:g=>has850?g.cmp(500,T(500),t5si,'SI'):''}]},
+  k:{t:'Índice K',steps:[
+    {d:`Gradiente térmico entre 850 y 500 hPa:\\[T_{850}-T_{500}=${fm(T(850))}-${pm(T(500))}=${fm(T(850)-T(500))}\\,{}^{\\circ}\\mathrm{C}\\]`,g:g=>g.dot(T(850),850,RED,'T850')+g.dot(T(500),500,RED,'T500')},
+    {d:`Humedad en niveles bajos: \\(T_{d,850}=${fm(TD(850))}\\,{}^{\\circ}\\mathrm{C}\\).`,g:g=>g.dot(TD(850),850,TDC,'Td850')},
+    {d:`Sequedad en 700 hPa (cuanto mayor es la diferencia, más seca está la capa media):\\[T_{700}-T_{d,700}=${fm(T(700))}-${pm(TD(700))}=${fm(T(700)-TD(700))}\\,{}^{\\circ}\\mathrm{C}\\]`,g:g=>g.cmp(700,T(700),TD(700),'')},
+    {d:`Se suman los tres términos:\\[K=(T_{850}-T_{500})+T_{d,850}-(T_{700}-T_{d,700})=${fm(T(850)-T(500))}+${pm(TD(850))}-${pm(T(700)-TD(700))}=${fm(r.k)}\\]${cls(r.k,[20,30,35],['Sin tormentas.','Tormentas aisladas.','Tormentas dispersas.','Tormentas numerosas.'])}`,g:g=>''}]},
+  tt:{t:'Total Totals (TT)',steps:[
+    {d:`En 850 hPa: \\(T_{850}=${fm(T(850))}\\,{}^{\\circ}\\mathrm{C}\\) y \\(T_{d,850}=${fm(TD(850))}\\,{}^{\\circ}\\mathrm{C}\\).`,g:g=>g.dot(T(850),850,RED,'T850')+g.dot(TD(850),850,TDC,'Td850')},
+    {d:`En 500 hPa: \\(T_{500}=${fm(T(500))}\\,{}^{\\circ}\\mathrm{C}\\).`,g:g=>g.dot(T(500),500,RED,'T500')},
+    {d:`Se combinan los valores de los dos niveles:\\[TT=T_{850}+T_{d,850}-2\\,T_{500}=${fm(T(850))}+${pm(TD(850))}-2\\cdot${pm(T(500))}=${fm(r.tt)}\\]${cls(r.tt,[44,50,55],['Tormentas improbables.','Tormentas posibles.','Tormentas probables.','Tormentas severas posibles.'])}`,g:g=>''}]},
+  lr:{t:'Gradiente térmico vertical (850–500 hPa)',steps:[
+    {d:`Lee la temperatura del entorno y la altura en los dos niveles: en 850 hPa, \\(T_{850}=${fm(T(850))}\\,{}^{\\circ}\\mathrm{C}\\) a \\(z_{850}=${f0(r.z85)}\\ \\mathrm{m}\\); en 500 hPa, \\(T_{500}=${fm(T(500))}\\,{}^{\\circ}\\mathrm{C}\\) a \\(z_{500}=${f0(r.z50)}\\ \\mathrm{m}\\).`,g:g=>g.lvl(850,T(850),'850 hPa · '+m(r.z85),RED)+g.lvl(500,T(500),'500 hPa · '+m(r.z50),RED)},
+    {d:`Divide el enfriamiento entre el espesor de la capa:\\[\\Gamma=\\dfrac{T_{850}-T_{500}}{z_{500}-z_{850}}=\\dfrac{${fm(T(850))}-${pm(T(500))}}{${fm((r.z50-r.z85)/1000)}\\ \\mathrm{km}}=${fm(r.lr)}\\,{}^{\\circ}\\mathrm{C/km}\\]`,g:g=>''},
+    {d:`Para clasificarlo, sube desde \\(T_{850}\\) por la adiabática seca (llega a 500 hPa con ${f1(r.t5d)} °C: \\(\\Gamma_d=9{,}8\\,{}^{\\circ}\\mathrm{C/km}\\)) y por la adiabática saturada (llega con ${f1(r.t5m)} °C: \\(\\Gamma_s=${fm(r.lrm)}\\,{}^{\\circ}\\mathrm{C/km}\\)). ${r.lr>=9.8?'La curva del entorno queda a la izquierda de la adiabática seca: \\(\\Gamma\\ge\\Gamma_d\\), <b>absolutamente inestable</b>.':r.lr>r.lrm?`La curva del entorno queda entre las dos (\\(\\Gamma_s<\\Gamma<\\Gamma_d\\)): <b>condicionalmente inestable</b>. Si el aire no está saturado es estable, pero si se satura una parcela que asciende queda más cálida que el entorno.`:`La curva del entorno queda a la derecha de la adiabática saturada (\\(\\Gamma\\le\\Gamma_s\\)): <b>estable</b>, incluso para el aire saturado.`}`,g:g=>g.dry(850,500,theta(850,T(850)),ORG)+g.moistLine(850,T(850),500,INK)+g.dot(r.t5d,500,ORG,'Γd')+g.dot(r.t5m,500,INK,'Γs')}]},
+  pw:{t:'Agua precipitable',steps:[
+    {d:`En cada nivel, la línea de razón de mezcla que pasa por el punto de rocío da el vapor que contiene el aire.`,g:g=>pwPts.map(q=>g.mix(Math.min(q.p+35,s.p),q.p-35,q.r/1000,BLU)+g.dot(q.td,q.p,TDC,f1(q.r)+' g/kg')).join('')},
+    {d:`Suma el vapor de toda la columna, desde la superficie hasta 300 hPa (franja azul). El agua precipitable es la integral de la razón de mezcla respecto a la presión, dividida por la aceleración de la gravedad:\\[PW=\\frac{1}{g}\\int_{300}^{p_s} r\\,dp\\]En la práctica, la columna se divide en capas. En cada una se multiplica la razón de mezcla media \\(\\bar r\\) por el espesor de la capa en presión \\(\\Delta p\\); el factor 98,1 reúne la gravedad y el cambio de unidades:\\[PW_{\\text{capa}}\\approx\\frac{\\bar r\\,[\\mathrm{g/kg}]\\cdot\\Delta p\\,[\\mathrm{hPa}]}{98{,}1}\\ \\mathrm{mm}\\]Para este sondeo:\\[\\begin{aligned}${r.pwL.map(q=>`\\text{${q.p1===s.p?'superficie':f0(q.p1)}–${f0(q.p2)} hPa}&:\\quad \\frac{${fm(q.c*98.1/(q.p1-q.p2))}\\cdot ${f0(q.p1-q.p2)}}{98{,}1}\\approx ${fm(q.c)}\\ \\mathrm{mm}`).join('\\\\')}\\end{aligned}\\]`,g:g=>g.band(s.p,300,'rgba(29,111,214,.10)')+r.pwL.map(q=>g.hl(q.p2,'var(--blu)')+g.txt(Math.sqrt(q.p1*q.p2),'+'+f1(q.c)+' mm','var(--blu)')).join('')},
+    {d:`Se suman las aportaciones de todas las capas:\\[PW=${r.pwL.map(q=>fm(q.c)).join('+')}=${fm(r.pw)}\\ \\mathrm{mm}\\]Es decir, ${f1(r.pw)} litros por metro cuadrado: ${cls(r.pw,[10,20,30,40],['aire muy seco','humedad baja','humedad moderada','columna húmeda','columna muy húmeda'])}.`,g:g=>''}]},
+  shear:{t:'Cizalladura del viento 0–6 km',steps:SH?[
+    {d:`Lee el viento en el nivel más bajo con dato (${f0(SH.p0)} hPa): ${dirS(SH.u0,SH.v0)}. Sus componentes hacia el este y hacia el norte son \\(u_0=${fm(SH.u0)}\\) y \\(v_0=${fm(SH.v0)}\\ \\mathrm{kt}\\).`,g:g=>g.zl(SH.p0,'0 km','var(--blu)')},
+    {d:`Lee el viento 6 km más arriba (${m(SH.z0+6000)} de altitud, ${f0(SH.p6)} hPa): ${dirS(SH.u6,SH.v6)}; \\(u_6=${fm(SH.u6)}\\) y \\(v_6=${fm(SH.v6)}\\ \\mathrm{kt}\\).`,g:g=>g.zl(SH.p6,'6 km','var(--red)')},
+    {d:`La cizalladura es la diferencia entre los dos vectores de viento (flecha negra en la figura):\\[\\Delta V=\\sqrt{(u_6-u_0)^2+(v_6-v_0)^2}=\\sqrt{(${fm(SH.u6-SH.u0)})^2+(${fm(SH.v6-SH.v0)})^2}=${fm(r.shear)}\\ \\mathrm{kt}\\approx ${f0(r.shear*0.5144)}\\ \\mathrm{m/s}\\]${cls(r.shear,[20,40],['Débil: tormentas unicelulares.','Moderada: tormentas multicelulares posibles.','Fuerte: supercélulas posibles si hay CAPE.'])}${hodoSvg(SH)}`,g:g=>''}]:[{d:'El sondeo no tiene datos de viento hasta 6 km sobre el suelo: no se puede calcular.',g:g=>''}]},
+  capas:{t:'Capas nubosas, inversiones y niebla',steps:[
+    {d:r.clouds.length?`Capas casi saturadas (\\(T-T_d\\le 2\\,{}^{\\circ}\\mathrm{C}\\)), probablemente nubosas: ${r.clouds.map(c=>`${m(c.b.z-s.z)}–${m(c.t.z-s.z)}`).join(', ')} sobre el suelo. Las curvas de T y Td casi se tocan.`:`No hay capas con \\(T-T_d\\le 2\\,{}^{\\circ}\\mathrm{C}\\): sin capas nubosas evidentes.`,g:g=>r.clouds.map(c=>g.band(c.b.p,c.t.p,'rgba(29,111,214,.18)')).join('')},
+    {d:r.inv.length?`Inversiones (la temperatura aumenta con la altura): ${r.inv.map(v=>`${f0(v.b.p)}–${f0(v.t.p)} hPa, +${f1(v.t.t-v.b.t)} °C`).join('; ')}. Frenan el ascenso del aire y atrapan humedad y contaminación.`:'No hay inversiones térmicas.',g:g=>r.inv.map(v=>g.band(v.b.p,v.t.p,'rgba(232,37,26,.16)')).join('')},
+    {d:`Niebla: en superficie, \\(T-T_d=${fm(spr)}\\,{}^{\\circ}\\mathrm{C}\\) y viento de ${isFinite(s.s)?f0(s.s)+' kt':'— (sin dato)'}. ${fogR===2?'Aire casi saturado (\\(T-T_d\\le 1{,}5\\,{}^{\\circ}\\mathrm{C}\\)) y viento flojo (menos de 8 kt): <b>riesgo alto de niebla</b> o estratos bajos.':inv0?`Hay una inversión que empieza en superficie (+${f1(inv0.t.t-inv0.b.t)} °C): el aire queda estancado, con mala calidad del aire y posibles nieblas al amanecer.`:`Riesgo <b>${fogR?'moderado':'bajo'}</b> de niebla (alto si \\(T-T_d\\le 1{,}5\\,{}^{\\circ}\\mathrm{C}\\) con viento flojo; moderado si es menor de 3 °C).`}`,g:g=>g.seg(s.p,s.t,s.td)+g.dot(s.t,s.p,RED,'')+g.dot(s.td,s.p,TDC,'')}]}};
+  const hp=p=>p?f0(p)+' hPa':'—',agl=p=>p?m(A(p))+' sobre el suelo':'no existe',alt=p=>p?m(zAt(lv,p))+' de altitud':'';
+  const V={nce:[['NCE',hp(L.p),agl(L.p)+' · '+f1(L.t)+' °C']],
+    ncc:[['NCC',r.ccl?hp(r.ccl.p):'—',r.ccl?agl(r.ccl.p):'no existe'],['Tc · temperatura mínima',r.ccl?f1(r.tc)+' °C':'—','ahora '+f1(P.t)+' °C'+(P.h>100?' a '+P.h+' m':'')]],
+    ncl:[['NCL',r.lfc?hp(r.lfc):'No existe',r.lfc?agl(r.lfc):'atmósfera estable para esta parcela']],
+    ne:[['NE',r.el?hp(r.el):'No existe',r.el?alt(r.el):'sin convección libre']],
+    cape:[['CAPE',f0(r.cape)+' J/kg',cls(r.cape,[300,1000,2500],['débil','moderada','fuerte','extrema'])],['CIN',r.cin==null?'—':f0(r.cin)+' J/kg',r.cin==null?'sin NCL':cls(r.cin,[-200,-50],['muy difícil de vencer','notable','fácil de vencer'])]],
+    iso:[['Isocero',fzp?m(zAt(lv,fzp)):'—',fzp?hp(fzp)+' · altitud':'sin cruce de 0 °C']],
+    wbz:wSfc?[['Cero húmedo','En superficie','Tw = '+f1(twl[0].tw)+' °C en el suelo'],['Cota de nieve','Nivel del mar','con precipitación']]:[['Cero húmedo',wbzP?m(zAt(lv,wbzP)):'—',wbzP?hp(wbzP)+' · altitud':''],['Cota de nieve',wbzP?'≈ '+m(Math.max(0,zAt(lv,wbzP)-300)):'—','con precipitación']],
+    li:[['LI',f1(r.li)+' °C',cls(r.li,[-6,-3,0],['inestabilidad fuerte','moderada','débil','estable'])]],
+    si:[['SI',f1(r.si)+' °C',cls(r.si,[0,3],['tormentas probables','posibles chubascos','tormentas improbables'])]],
+    k:[['K',f1(r.k),cls(r.k,[20,30,35],['sin tormentas','tormentas aisladas','dispersas','numerosas'])]],
+    tt:[['TT',f1(r.tt),cls(r.tt,[44,50,55],['improbables','posibles','probables','severas'])]],
+    lr:[['Gradiente 850–500',f1(r.lr)+' °C/km',stab(r).replace(/ \(.*/,'')]],
+    pw:[['Agua precipitable',f1(r.pw)+' mm',cls(r.pw,[10,20,30,40],['muy seco','humedad baja','moderada','alta','muy alta'])]],
+    shear:[['Cizalladura 0–6 km',SH?f0(r.shear)+' kt':'—',SH?cls(r.shear,[20,40],['unicelular','multicelular','supercelular posible']):'sin datos de viento suficientes']],
+    capas:[['Capas nubosas',String(r.clouds.length),r.clouds.length?r.clouds.map(c=>`${m(c.b.z-s.z)}–${m(c.t.z-s.z)}`).join(', '):'ninguna'],['Inversiones',String(r.inv.length),r.inv.length?r.inv.map(v=>`${f0(v.b.p)}–${f0(v.t.p)} hPa`).join(', '):'ninguna'],['Niebla',['Riesgo bajo','Riesgo moderado','Riesgo alto'][fogR],'T − Td = '+f1(spr)+' °C en superficie']]};
+  const CC={"lr": ["El gradiente térmico vertical es lo que baja la temperatura del aire por cada kilómetro de ascenso. Aquí se mide entre 850 hPa (unos 1,5 km) y 500 hPa (unos 5,5 km), en la troposfera media, que es donde se decide si las corrientes ascendentes pueden seguir creciendo.", "Se compara con lo que se enfría una parcela que asciende: 9,8 °C/km si no está saturada (adiabática seca) y entre 4 y 7 °C/km si lo está (adiabática saturada; menos cuanto más cálido es el aire). Si el entorno se enfría menos que la adiabática saturada, la atmósfera es estable; entre las dos, condicionalmente inestable; por encima de 9,8 °C/km, absolutamente inestable, algo que casi solo ocurre junto al suelo en días de mucho sol. Gradientes de 7 °C/km o más, con aire frío en altura, favorecen las tormentas con granizo."], "pw": ["Es el agua que se obtendría si todo el vapor de una columna de aire de 1 m² de base se condensara y cayera al suelo. Se expresa en milímetros: 1 mm equivale a 1 litro por metro cuadrado. Aquí se suma desde la superficie hasta 300 hPa, porque por encima casi no hay vapor.", "Menos de 10 mm: aire muy seco. Entre 10 y 20 mm: humedad baja. Entre 20 y 30 mm: moderada. Entre 30 y 40 mm: alta. Más de 40 mm: muy alta, típica de los episodios de lluvias torrenciales de finales de verano y otoño en el Mediterráneo. Por sí sola no indica que vaya a llover, porque hace falta un mecanismo que haga subir el aire; pero si llueve, cuanto mayor es, más intensa puede ser la lluvia."], "shear": ["La cizalladura vertical del viento es el cambio del viento, en dirección y en velocidad, con la altura. La de 0–6 km es la diferencia vectorial entre el viento cerca del suelo y el viento 6 km más arriba. Los datos salen de las barbas de viento que hay a la derecha del diagrama.", "Menos de 20 kt: tormentas unicelulares y de vida corta, porque la corriente descendente cae sobre la ascendente y la apaga. Entre 20 y 40 kt: tormentas multicelulares, que se regeneran por sus flancos. Más de 40 kt con CAPE suficiente: entorno favorable a supercélulas, tormentas que giran, duran horas y pueden dar granizo grande, rachas muy fuertes y tornados. Sin CAPE, la cizalladura sola no produce tormentas."], "nce": ["Es la altura a la que una parcela de aire que asciende de forma forzada (por un frente, una montaña o la convergencia de vientos) se enfría lo suficiente para saturarse, sin ganar ni perder vapor. Por debajo el aire sube sin formar nube; a partir de ahí el vapor condensa.", "Marca la base de las nubes de origen dinámico: frontales, orográficas o de convergencia. Un NCE bajo (menos de 500 m) indica aire muy húmedo junto al suelo: nubes bajas y montañas cubiertas. Un NCE alto (más de 1500 m) indica aire seco en superficie. Regla rápida: unos 125 m por cada grado de diferencia \\(T-T_d\\)."], "ncc": ["El NCC es el nivel donde se forman los cúmulos cuando el aire asciende sólo por el calentamiento del suelo (convección térmica). La temperatura de disparo \\(T_c\\) es la temperatura mínima que debe alcanzar el aire en superficie para que, al ascender por calentamiento, llegue a saturarse y forme nube: el aire que sale del suelo a \\(T_c\\) sube por la adiabática seca y se satura justo al llegar al NCC. Si la superficie no alcanza \\(T_c\\), el aire que asciende se vuelve más frío que su entorno antes de saturarse, deja de subir y no se forman nubes.", "Si la temperatura máxima del día supera \\(T_c\\), se esperan cúmulos con base en el NCC; si no la alcanza, no habrá nubes convectivas por calentamiento. Comparar \\(T_c\\) con la máxima prevista es un método clásico para prever los cúmulos de evolución diurna. Como parte del mismo punto de rocío que el NCE pero exige calentar el aire, el NCC queda por encima del NCE o a su misma altura: coinciden cuando la temperatura en superficie ya ha alcanzado \\(T_c\\). Algunos manuales usan la humedad media de los 50–100 hPa inferiores en lugar del punto de rocío de superficie; el resultado cambia poco."], "ncl": ["Es el nivel a partir del cual la parcela, ya saturada, está más caliente (y es menos densa) que el aire que la rodea, de modo que sigue subiendo por su propia flotabilidad. Entre el suelo y el NCL hay que empujarla: frentes, relieve, brisas o convergencias.", "Un NCL bajo y próximo al NCE facilita que se desarrolle la convección; uno alto la dificulta, y si no existe la atmósfera es estable para esa parcela. La energía que hay que aportar para llevar la parcela hasta el NCL es la CIN."], "ne": ["Es el nivel en que la parcela, tras ascender libremente, vuelve a tener la misma temperatura que el entorno y deja de ganar flotabilidad. En tormentas profundas suele estar cerca de la tropopausa.", "Aproxima la altura de las cimas y del yunque de los cumulonimbos; las corrientes más intensas lo sobrepasan unos cientos de metros (cimas que sobresalen). Cuanto más alto está, más profunda es la convección y más probables son el granizo y la actividad eléctrica."], "cape": ["La CAPE (energía potencial convectiva disponible) es la energía por kilogramo que la flotabilidad proporciona a la parcela entre el NCL y el NE. La CIN (inhibición convectiva) es la energía que hay que aportarle para subirla desde su nivel inicial hasta el NCL. En el diagrama son las áreas encerradas entre la trayectoria de la parcela y la curva de temperatura.", "CAPE: menos de 300 J/kg débil, 300–1000 moderada, 1000–2500 fuerte y más de 2500 extrema. CIN: hasta −50 J/kg se vence fácilmente con el calentamiento diurno; más negativa actúa como una tapa que retrasa la convección y puede hacerla más violenta cuando se rompe. Aquí se calculan con la parcela que parte de la altura inicial elegida; cambiar esa altura puede variarlas mucho."], "iso": ["Es la altitud a la que la temperatura del aire es de 0 °C. Por encima, las gotas de nube pueden congelarse, aunque muchas siguen líquidas (subfundidas) hasta −10 o −20 °C.", "Es clave en aviación (riesgo de engelamiento entre 0 y −20 °C), para estimar la cota de nieve junto con el cero húmedo, y para el granizo: con un isocero bajo el granizo llega al suelo sin fundirse. Si la curva cruza 0 °C varias veces hay una capa cálida en altura, con riesgo de lluvia engelante."], "wbz": ["La temperatura de bulbo húmedo es la más baja que alcanza el aire al evaporarse agua en él. Cuando cae precipitación, la evaporación de copos y gotas enfría el aire hacia esa temperatura. El cero de bulbo húmedo es la altura donde vale 0 °C.", "Por debajo del cero húmedo los copos empiezan a fundirse, pero necesitan recorrer unos 200–400 m para convertirse en lluvia; por eso la cota de nieve se estima unos 300 m más abajo. Con aire seco (mucha diferencia \\(T-T_d\\)) la evaporación enfría mucho y la nieve puede bajar bastante por debajo del isocero."], "li": ["Es la diferencia entre la temperatura del entorno en 500 hPa (unos 5,5 km) y la que tendría allí la parcela elevada desde el suelo. Indica si la parcela llega a la troposfera media más caliente que el entorno (inestable) o más fría (estable).", "Mayor que 0: estable. Entre 0 y −3: inestabilidad débil. Entre −3 y −6: moderada. Menor que −6: fuerte. Mide lo mismo que la CAPE, pero en un único nivel."], "si": ["Es como el Lifted Index, pero la parcela parte de 850 hPa (unos 1,5 km), por encima de la capa más cercana al suelo. Así se evita que una inversión nocturna o el aire marítimo de superficie falseen el resultado.", "Mayor que 3: tormentas improbables. Entre 0 y 3: chubascos posibles. Menor que 0: tormentas probables, y fuertes por debajo de −3. Es útil sobre todo con sondeos nocturnos o de madrugada."], "k": ["Combina tres ingredientes de las tormentas: el enfriamiento con la altura entre 850 y 500 hPa, la humedad en 850 hPa y la sequedad de la capa de 700 hPa. Se diseñó para tormentas de masa de aire, no organizadas.", "Menor que 20: sin tormentas. Entre 20 y 30: tormentas aisladas. Entre 30 y 35: dispersas. Mayor que 35: numerosas. Valores altos también señalan potencial de lluvias intensas, porque reflejan una columna húmeda."], "tt": ["Es la suma de dos índices: el Vertical Totals (\\(T_{850}-T_{500}\\), el enfriamiento con la altura) y el Cross Totals (\\(T_{d,850}-T_{500}\\), la humedad baja frente al frío en altura).", "Menor que 44: tormentas improbables. Entre 44 y 50: posibles. Entre 50 y 55: probables, algunas fuertes. Mayor que 55: tormentas severas posibles. No tiene en cuenta la humedad por encima de 850 hPa."], "capas": ["Las capas nubosas son tramos donde la temperatura y el punto de rocío casi coinciden: el aire está casi saturado. Una inversión térmica es una capa donde la temperatura aumenta con la altura, y por tanto muy estable. La niebla es una nube en contacto con el suelo: se forma cuando el aire de superficie llega a saturarse.", "Las capas casi saturadas suelen corresponder a nubes (estratos, altoestratos). Las inversiones actúan como una tapa: limitan la mezcla vertical, atrapan humedad y contaminación (nieblas y estratos bajo ellas) y frenan el crecimiento de los cúmulos. Una inversión con aire seco encima suele marcar el techo de las nubes bajas."]};
+  for(const k in V)if(D[k]){D[k].v=V[k];D[k].q=CC[k][0];D[k].i=CC[k][1]}
+  return D}
+function hodoSvg(h){const S=240,cx=S/2,cy=S/2+8,R=Math.max(10,Math.hypot(h.u0,h.v0),Math.hypot(h.u6,h.v6),Math.hypot(h.u6-h.u0,h.v6-h.v0)),k=(S/2-30)/R;
+  const P=(u,v)=>[cx+u*k,cy-v*k];const ar=(a,b,col,w)=>{const dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy)||1,ux=dx/L,uy=dy/L;return`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]-ux*8}" y2="${b[1]-uy*8}" stroke="${col}" stroke-width="${w}"/><polygon points="${b[0]},${b[1]} ${b[0]-ux*11-uy*5},${b[1]-uy*11+ux*5} ${b[0]-ux*11+uy*5},${b[1]-uy*11-ux*5}" fill="${col}"/>`};
+  const O=[cx,cy],A=P(h.u0,h.v0),B=P(h.u6,h.v6),t=(X,Y,s,col,a)=>`<text x="${X}" y="${Y}" font-size="12" font-weight="700" fill="${col}" text-anchor="${a||'start'}" paint-order="stroke" stroke="var(--chart)" stroke-width="4">${s}</text>`;
+  const rings=[];for(let q=10;q<=R;q+=10)rings.push(`<circle cx="${cx}" cy="${cy}" r="${q*k}" fill="none" stroke="var(--iso)" stroke-dasharray="${q%20?'2 3':'0'}"/>`);
+  return`<figure class="hodo"><svg viewBox="0 0 ${S} ${S+16}" width="${S}" height="${S+16}" role="img" aria-label="Vectores de viento a 0 y 6 km y su diferencia">${rings.join('')}<line x1="10" x2="${S-10}" y1="${cy}" y2="${cy}" stroke="var(--line)"/><line x1="${cx}" x2="${cx}" y1="12" y2="${S+6}" stroke="var(--line)"/>${t(cx+5,22,'N','var(--mute)')}${t(S-12,cy-6,'E','var(--mute)','end')}`
+    +ar(O,A,'var(--blu)',2.5)+ar(O,B,'var(--red)',2.5)+ar(A,B,'var(--ink)',3.5)+t(A[0]+(A[0]<cx?-6:6),A[1]+16,'0 km',`var(--blu)`,A[0]<cx?'end':'start')+t(B[0]+(B[0]<cx?-6:6),B[1]-6,'6 km','var(--red)',B[0]<cx?'end':'start')
+    +`</svg><figcaption>Flechas desde el centro: viento a 0 km (azul) y a 6 km (rojo). La flecha negra, de la punta azul a la roja, es la cizalladura. Círculos cada 10 kt.</figcaption></figure>`}
+function guideSvg(c){const{x,y,PL,sub,ml,mt,pw,PB,PT}=c,{r}=cur;const D=guideDefs()[mode];if(!D)return'';
+  const lab=(X,Y,t,col)=>`<text x="${X}" y="${Y}" font-size="13" font-weight="700" fill="${col}" paint-order="stroke" stroke="var(--chart)" stroke-width="4">${t}</text>`;
+  const g={
+    dot:(t,p,col,l)=>`<circle cx="${x(t,p)}" cy="${y(p)}" r="6" fill="${col}" stroke="var(--chart)" stroke-width="2"/>`+(l?lab(x(t,p)+9,y(p)-9,l,col):''),
+    dry:(p1,p2,th,col)=>PL(sub(p1,p2,p=>tFromTheta(th,p)),`stroke="${col}" stroke-width="3"`),
+    mix:(p1,p2,w,col)=>PL(sub(p1,p2,p=>tdFromW(p,w)),`stroke="${col}" stroke-width="3" stroke-dasharray="7 4"`),
+    path:(a,col,dash)=>PL(a.map(q=>[x(q.t,q.p),y(q.p)]),`stroke="${col}" stroke-width="2.6" stroke-dasharray="${dash==='0'?'0':'8 4'}"`),
+    moistLine:(p1,t1,p2,col)=>{const a=[];const dir=p2>p1?5:-5;let t=t1,pp=p1;for(let p=p1;dir>0?p<=p2:p>=p2;p+=dir){t=moist(pp,t,p);pp=p;a.push([x(t,p),y(p)])}a.push([x(moist(pp,t,p2),p2),y(p2)]);return PL(a,`stroke="${col}" stroke-width="2.6" stroke-dasharray="8 4"`)},
+    lvl:(p,t,l,col)=>`<line x1="${ml}" x2="${x(t,p)}" y1="${y(p)}" y2="${y(p)}" stroke="${col}" stroke-width="1.5" stroke-dasharray="3 3"/><circle cx="${x(t,p)}" cy="${y(p)}" r="7" fill="none" stroke="${col}" stroke-width="3"/>`+lab(x(t,p)+12,y(p)-8,l,col),
+    band:(p1,p2,col)=>`<rect x="${ml}" width="${pw}" y="${y(Math.min(p1,p2))-(p1===p2?3:0)}" height="${Math.max(6,Math.abs(y(Math.min(p1,p2))-y(Math.max(p1,p2))))}" fill="${col}"/>`,
+    iso0:()=>`<line x1="${x(0,PB)}" y1="${y(PB)}" x2="${x(0,PT)}" y2="${y(PT)}" stroke="var(--blu)" stroke-width="3"/>`+lab(x(0,PB)+30,y(PB)-30,'0 °C','var(--blu)'),
+    area:(lo,hi,col,neg)=>{const a=r.path.filter(q=>q.p<=hi&&q.p>=lo);if(a.length<2)return'';const L1=a.map(q=>[x(neg?Math.min(q.t,q.te):Math.max(q.t,q.te),q.p),y(q.p)]),L2=a.slice().reverse().map(q=>[x(q.te,q.p),y(q.p)]);return`<polygon points="${c.pts(L1.concat(L2))}" fill="${col}"/>`},
+    hl:(p,col)=>`<line x1="${ml}" x2="${ml+pw}" y1="${y(p)}" y2="${y(p)}" stroke="${col}" stroke-width="1.2" stroke-dasharray="4 4"/>`,
+    txt:(p,t,col)=>lab(ml+pw-86,y(p)+5,t,col),
+    seg:(p,a,b)=>`<line x1="${x(a,p)}" x2="${x(b,p)}" y1="${y(p)}" y2="${y(p)}" stroke="var(--ink)" stroke-width="3"/>`,
+    zl:(p,l,col)=>`<line x1="${ml}" x2="${ml+pw+54}" y1="${y(p)}" y2="${y(p)}" stroke="${col}" stroke-width="2" stroke-dasharray="8 4"/><circle cx="${ml+pw+27}" cy="${y(p)}" r="15" fill="none" stroke="${col}" stroke-width="2.5"/>`+lab(ml+6,y(p)-7,l,col),
+    cmp:(p,te,tp,l)=>`<line x1="${x(te,p)}" x2="${x(tp,p)}" y1="${y(p)}" y2="${y(p)}" stroke="var(--ink)" stroke-width="3"/>`+g.dot(te,p,'var(--red)','')+g.dot(tp,p,'var(--par)','')+(l?lab(Math.max(x(te,p),x(tp,p))+10,y(p)+5,l,'var(--ink)'):'')};
+  let o='';if(['nce','ncc','ncl','ne','cape','li'].includes(mode)){const P=r.parcel,Y=y(P.p);const txt='Nivel inicial · '+(P.h>100?P.h+' m':'suelo (100 m)'),tw=txt.length*7.4+10;
+    const xs=[x(P.t,P.p),x(P.td,P.p)];if(r.tc!=null)xs.push(x(r.tc,P.p));for(const l of cur.lv){if(Math.abs(y(l.p)-Y)<40){xs.push(x(l.t,l.p));if(isFinite(l.td))xs.push(x(l.td,l.p))}}
+    let off=Y+28>y(PB)?-30:0;const tBox=Y+off+28>y(PB)-20||Y>y(PB)-24;const free=x0=>xs.every(v=>v<x0-28||v>x0+tw+28)&&!(tBox&&x0<ml+130);let lx=[ml+6,ml+pw-tw-6,ml+pw*0.5-tw/2].find(free);if(lx==null){if(tBox&&ml+pw-tw-6<ml+130){off=-30;lx=ml+6}else lx=tBox?ml+pw-tw-6:ml+6}
+    o+=`<line x1="${ml}" x2="${ml+pw}" y1="${Y}" y2="${Y}" stroke="var(--ink)" stroke-width="1.6" stroke-dasharray="10 5"/><rect x="${lx-4}" y="${Y+5+off}" width="${tw}" height="20" rx="4" fill="var(--chart)" opacity=".92"/>`+lab(lx,Y+20+off,txt,'var(--ink)')}
+  D.steps.forEach(st=>{o+=st.g(g)});return o}
+function renderGuide(){const box=document.getElementById('guide'),D=mode==='todo'?null:guideDefs()[mode];
+  document.querySelectorAll('#gnav button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===mode));
+  box.hidden=!D;document.getElementById('mainG').classList.toggle('solo',!D);redraw();if(!D)return;
+  box.innerHTML=`<h2>${D.t}</h2><div class="gval">${(D.v||[]).map(v=>`<div><small>${v[0]}</small><strong>${v[1]}</strong><em>${v[2]}</em></div>`).join('')}</div><h3>Qué es</h3><p>${D.q}</p><h3>Cómo se obtiene en el diagrama</h3><ol>${D.steps.filter(s=>s.d).map(s=>`<li>${s.d}</li>`).join('')}</ol><h3>Cómo se interpreta</h3><p>${D.i}</p>`;tex(box)}
+function setMode(md){mode=md;step=0;draw();renderGuide();const d=document.getElementById('diagrama');if(d.getBoundingClientRect().top<-40||d.getBoundingClientRect().top>innerHeight*0.5)d.scrollIntoView({behavior:'smooth'})}
+
+/* ================= Paneles ================= */
+const f0=v=>v==null||!isFinite(v)?'—':Math.round(v).toLocaleString('es-ES');
+const f1=v=>v==null||!isFinite(v)?'—':v.toLocaleString('es-ES',{minimumFractionDigits:1,maximumFractionDigits:1});
+const fm=v=>f1(v).replace(',','{,}').replace('−','-');
+const pm=v=>v<0?'('+fm(v)+')':fm(v);
+function tex(el){try{if(el&&window.renderMathInElement)renderMathInElement(el,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})}catch(e){}}
+const m=v=>v==null||!isFinite(v)?'—':f0(Math.round(v/10)*10)+' m';
+function panels(){
+  const{lv}=cur,r=cur.rs,s=lv[0];const A=r.agl;
+  document.getElementById('bigs').innerHTML=[
+    ['CAPE',f0(r.cape),'J/kg',r.cape>=1000],['CIN',r.cin==null?'—':f0(r.cin),'J/kg',false],
+    ['Base de nubes (NCE)',m(A(r.lcl.p)),'sobre el suelo',false],['Isocero',r.fz.length?m(r.fz[0]):'—','altitud',false]
+  ].map(b=>`<div><small>${b[0]}</small><strong class="${b[3]?'hot':''}">${b[1]}</strong> <em>${b[2]}</em></div>`).join('');
+  const rows=[
+    ['NCE · condensación por elevación',r.lcl.p,r.lcl.t,A(r.lcl.p)],
+    ['NCC · condensación convectiva',r.ccl&&r.ccl.p,r.ccl&&r.ccl.t,r.ccl&&A(r.ccl.p)],
+    ['NCL · convección libre',r.lfc,r.lfc&&interp(lv,'t',r.lfc),r.lfc&&A(r.lfc)],
+    ['NE · equilibrio',r.el,r.el&&interp(lv,'t',r.el),r.el&&A(r.el)]];
+  document.getElementById('levels').innerHTML=rows.map(q=>`<div class="lv"><b>${q[1]?f0(q[1])+' hPa':'—'}</b><span>${q[0]}</span><i>${q[1]?m(q[3])+' · '+f1(q[2])+' °C':'no existe'}</i></div>`).join('')
+   +`<div class="lv"><b>${f1(r.tc)} °C</b><span>Tc · temperatura de disparo</span><i>ahora ${f1(s.t)} °C</i></div>`
+   +`<div class="lv"><b>${r.wbz!=null?m(r.wbz):'—'}</b><span>Cero de bulbo húmedo</span><i>cota de nieve ≈ ${r.wbz!=null?m(Math.max(0,r.wbz-300)):'—'}</i></div>`
+   +`<p class="note">Parcela: ${esc(r.parcel.name)}, ${f1(r.parcel.t)} °C / Td ${f1(r.parcel.td)} °C a ${f0(r.parcel.p)} hPa. Alturas sobre el suelo salvo isocero y cero húmedo (altitud).</p>`;
+  forecast()}
+
+const stab=r=>r.lr>=9.8?'absolutamente inestable':r.lr>r.lrm?'condicionalmente inestable (inestable si el aire se satura)':'estable';
+function cls(v,th,labels){for(let i=0;i<th.length;i++)if(v<th[i])return labels[i];return labels[labels.length-1]}
+function forecast(){
+  const{lv}=cur,r=cur.rs,s=lv[0],A=r.agl,fc=[];
+  // convección
+  let score=0;if(r.cape>100)score++;if(r.cape>500)score++;if(r.cape>1500)score++;if(r.li<-2)score++;if(r.k>30)score++;if(r.tt>48)score++;if(r.cin!=null&&r.cin<-150)score-=2;
+  const lvl=Math.max(0,Math.min(4,score));const names=['Muy baja','Baja','Moderada','Alta','Muy alta'];
+  let txt;if(!r.lfc||r.cape<50)txt='La parcela no gana flotabilidad: no se espera convección profunda. Las nubes, si las hay, serán estratiformes o cúmulos de buen tiempo.';
+  else{txt=`CAPE de ${f0(r.cape)} J/kg con cimas posibles hacia ${m(A(r.el)+s.z)} de altitud (NE). `;txt+=r.cin!=null&&r.cin<-100?`La CIN de ${f0(r.cin)} J/kg exige un disparo fuerte (frente, convergencia o relieve).`:'La inhibición es débil y bastaría el calentamiento diurno o un relieve para disparar.'}
+  {const cr=[[r.cape>100,'CAPE > 100 J/kg'],[r.cape>500,'CAPE > 500'],[r.cape>1500,'CAPE > 1500'],[r.li<-2,'LI < −2'],[r.k>30,'K > 30'],[r.tt>48,'TT > 48']].filter(c=>c[0]).map(c=>c[1]);
+   txt+=` <span class="how">Cómo se obtiene el nivel: se suma un punto por cada condición que se cumple (${cr.length?cr.join(', '):'ninguna'})${r.cin!=null&&r.cin<-150?' y se restan dos por la CIN inferior a −150 J/kg':''}: ${score} punto${score===1?'':'s'}, de 0 (muy baja) a 4 o más (muy alta).</span>`}
+  fc.push({h:'Probabilidad de tormentas: '+names[lvl],p:txt,bar:(lvl+1)/5,alert:lvl>=3});
+  // nubes
+  const dT=r.tc-s.t;let nb=`Nubes forzadas (frentes, relieve) con base hacia ${m(A(r.lcl.p))} sobre el suelo.`;
+  if(r.ccl)nb+=dT>0.3?` Para que aparezcan cúmulos por calentamiento, la superficie debe llegar a ${f1(r.tc)} °C (${f1(dT)} °C más que ahora); su base estaría a unos ${m(A(r.ccl.p))}.`:` La temperatura ya alcanza la de disparo (${f1(r.tc)} °C): cúmulos con base hacia ${m(A(r.ccl.p))}.`;
+  fc.push({h:'Base de las nubes',p:nb});
+  // nieve
+  const fz=r.fz.length?r.fz[0]:null;
+  fc.push({h:'Isocero y cota de nieve',p:fz==null?'No se detecta isoterma de 0 °C en el sondeo.':`Isoterma de 0 °C a ${m(fz)} de altitud${r.fz.length>1?' (con varias capas de 0 °C: posible capa cálida en altura, riesgo de lluvia engelante)':''}. Con precipitación, la nieve podría llegar hasta unos ${r.wbz!=null?m(Math.max(0,r.wbz-300)):'—'}.`,alert:r.wbz!=null&&r.wbz<800});
+  // niebla
+  const spread=s.t-(s.td??NaN),inv0=r.inv.find(v=>v.b===lv[0]||v.b.z-s.z<150);
+  fc.push({h:'Nieblas y nubes bajas',p:spread<=1.5&&(s.s??0)<8?'Aire muy húmedo y viento flojo en superficie: riesgo alto de niebla o estratos bajos.':inv0?`Inversión desde la superficie (+${f1(inv0.t.t-inv0.b.t)} °C): el aire queda estancado; vigila la calidad del aire y posibles nieblas al amanecer.`:`Diferencia \\(T-T_d=${fm(spread)}\\,{}^{\\circ}\\mathrm{C}\\) en superficie: riesgo ${spread<3?'moderado':'bajo'} de niebla.`});
+  // humedad
+  fc.push({h:'Humedad de la columna',p:`Agua precipitable de ${f1(r.pw)} mm: ${cls(r.pw,[10,20,30,40],['aire muy seco','humedad baja','humedad moderada','columna húmeda, posibles lluvias intensas','columna muy húmeda: chubascos torrenciales si hay disparo'])}.`,alert:r.pw>35});
+  // organización
+  if(r.shear!=null)fc.push({h:'Organización de las tormentas',p:`Cizalladura 0–6 km de ${f0(r.shear)} kt: ${cls(r.shear,[20,40],['tormentas unicelulares, de vida corta','tormentas multicelulares posibles','entorno favorable a supercélulas si hay CAPE'])}.`,alert:r.shear>=40&&r.cape>500});
+  // estabilidad
+  fc.push({h:'Estabilidad de la troposfera media',p:`Gradiente 850–500 hPa de ${f1(r.lr)} °C/km, frente a ${f1(r.lrm)} °C/km de la adiabática saturada y 9,8 °C/km de la seca: ${stab(r)}.`});
+  const CAT=[['Probabilidad','#e8251a','#fde4e2',[f0(r.cape)+' J/kg','CAPE']],['Base de las nubes','#5b6b7a','#eceef0',[m(A(r.lcl.p)),'base de las nubes (NCE)']],['Isocero','#1d6fd6','#e3edf9',[r.fz.length?m(r.fz[0]):'—','isocero']],['Nieblas','#7a3fc4','#efe7f8',[f1(spread)+' °C','T − Td en superficie']],['Humedad','#0b8a8a','#e0f1f1',[f1(r.pw)+' mm','agua precipitable']],['Organización','#e07800','#fcefe0',[r.shear==null?'—':f0(r.shear)+' kt','cizalladura 0–6 km']],['Estabilidad','#138a4a','#e2f2e8',[f1(r.lr)+' °C/km','gradiente 850–500 hPa']]];
+  document.getElementById('fc').innerHTML=fc.map(c=>{const k=CAT.find(x=>c.h.startsWith(x[0]));return`<article class="${c.alert?'alert':''}"${k?` style="--c:${k[1]};--cb:${k[2]}"`:''}>${k?`<div class="fcbig"><strong>${k[3][0]}</strong><small>${k[3][1]}</small></div>`:''}<h3>${c.h}</h3>${c.bar?`<div class="lvlbar"><div><i style="width:${c.bar*100}%"></i></div></div>`:''}<p>${c.p}</p></article>`}).join('');
+  const I=[['Lifted Index (LI)',f1(r.li)+' °C',cls(r.li,[-6,-3,0],['inestabilidad fuerte','moderada','débil','estable'])],
+    ['Showalter (SI)',f1(r.si)+' °C',cls(r.si,[0,3],['tormentas probables','posibles chubascos','tormentas improbables'])],
+    ['Índice K',f1(r.k),cls(r.k,[20,30,35],['sin tormentas','tormentas aisladas','dispersas','numerosas'])],
+    ['Total Totals',f1(r.tt),cls(r.tt,[44,50,55],['improbables','posibles','probables','severas'])],
+    ['CAPE ('+esc(r.parcel.name)+')',f0(r.cape)+' J/kg',cls(r.cape,[300,1000,2500],['débil','moderada','fuerte','extrema'])],
+    ['CIN',r.cin==null?'—':f0(r.cin)+' J/kg',r.cin==null?'sin NCL':cls(r.cin,[-200,-50],['convección muy difícil','inhibición notable','fácil de vencer'])],
+    ['Agua precipitable',f1(r.pw)+' mm',cls(r.pw,[10,20,30,40],['muy seco','baja','moderada','alta','muy alta'])],
+    ['Gradiente 850–500',f1(r.lr)+' °C/km',stab(r).replace(/ \(.*/,'')],
+    ['Cizalladura 0–6 km',r.shear==null?'—':f0(r.shear)+' kt',r.shear==null?'sin datos de viento suficientes':cls(r.shear,[20,40],['unicelular','multicelular','supercelular posible'])]];
+  tex(document.getElementById('fc'));const sev=t=>/improbables|sin tormentas|estable|fácil|muy seco|unicelular|^baja$/i.test(t)&&!/inestab|absolutamente/i.test(t)?'g':/fuerte|extrema|probables|numerosas|severas|muy alta|supercelular|muy difícil|absolutamente/i.test(t)?'r':/moderad|posible|aisladas|dispersas|condicional|notable|multicelular|alta|débil/i.test(t)?'a':'g';
+  document.getElementById('idx').innerHTML=I.map(q=>`<tr><td>${q[0]}</td><td class="n">${q[1]}</td><td><span class="pill ${sev(q[2])}">${q[2]}</span></td></tr>`).join('');
+  const T=[];r.clouds.forEach(c=>T.push(['Capa húmeda / nubosa',m(c.b.z-s.z),m(c.t.z-s.z),`${f0(c.b.p)}–${f0(c.t.p)} hPa, \\(T-T_d\\le 2\\,{}^{\\circ}\\mathrm{C}\\)`]));
+  r.inv.forEach(v=>T.push(['Inversión térmica',m(v.b.z-s.z),m(v.t.z-s.z),`${f0(v.b.p)}–${f0(v.t.p)} hPa, +${f1(v.t.t-v.b.t)} °C`]));
+  document.getElementById('layersT').innerHTML=T.length?T.map(q=>`<tr><td>${q[0]}</td><td class="n">${q[1]}</td><td class="n">${q[2]}</td><td>${q[3]}</td></tr>`).join(''):'<tr><td colspan="4">No se detectan capas saturadas ni inversiones.</td></tr>';tex(document.getElementById('layersT'))}
+
+/* ================= Control ================= */
+const selS=document.getElementById('selS'),selH=document.getElementById('selH'),msg=document.getElementById('msg');
+function fillSel(){selS.innerHTML=S.list.map((s,i)=>`<option value="${i}">${esc(s.label)}</option>`).join('');selS.value=S.sel}
+function render(){
+  const it=S.list[S.sel];if(!it)return;const lv=prepare(parse(it.txt).lv);
+  const rs=analyze(lv,100);cur={lv,rs,r:S.h>100?analyze(lv,S.h):rs};
+  document.getElementById('sampleNote').textContent=it.ex?`Caso histórico real · Barcelona 08190 · ${it.desc} · datos: IGRA v2, NOAA NCEI.`:it.src==='SH'?`Sondeo medido · Barcelona 08190 · ${it.label}${it.serial?' · sonda '+it.serial:''} · datos preliminares de SondeHub (recepción de radioaficionados), promediados cada 10 hPa; ${it.surf==='OM'?'superficie estimada con Open-Meteo (modelo) por falta de datos de la sonda en los niveles bajos.':it.surf==='XEMA'?'superficie de la estación XEMA Zona Universitària por falta de datos de la sonda por debajo de ~800 m.':''}`:it.src==='IGRA'?`Sondeo oficial completo · Barcelona 08190 · ${it.label} · datos: IGRA v2, NOAA NCEI, con todos los niveles desde la superficie.`:'Sondeo añadido por ti: '+it.label;
+  document.getElementById('fcTitle').textContent='Pronóstico derivado · '+it.label.replace(/ \(ilustrativo\)/,'');
+  draw();panels();renderGuide();window.claude?.hot?.snapshot?.(()=>({sel:S.sel,h:S.h}))}
+selS.onchange=()=>{S.sel=+selS.value;render()};
+selH.onchange=()=>{S.h=+selH.value;render()};
+
+
+/* Actualización en directo: SondeHub (telemetría de la sonda) + Open-Meteo (superficie). */
+const SHAPI='https://api.v2.sondehub.org';
+async function fetchT(u,ms){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);try{const r=await fetch(u,{signal:c.signal});if(!r.ok)throw new Error('HTTP '+r.status);return r}finally{clearTimeout(t)}}
+async function surface(iso){try{const j=await (await fetchT('https://api.open-meteo.com/v1/forecast?latitude=41.384&longitude=2.118&hourly=temperature_2m,relative_humidity_2m,wind_speed_10m,wind_direction_10m&past_days=5&forecast_days=1&timezone=GMT&wind_speed_unit=kn',15000)).json();
+  const h=j.hourly,t0=new Date(iso).getTime();let bi=-1,bd=1e15;h.time.forEach((t,i)=>{const d=Math.abs(new Date(t+'Z').getTime()-t0);if(d<bd&&h.temperature_2m[i]!=null){bd=d;bi=i}});
+  if(bi<0||bd>2*3600e3)return null;return{T:+h.temperature_2m[bi],RH:+h.relative_humidity_2m[bi],dir:+h.wind_direction_10m[bi],spd:+h.wind_speed_10m[bi]}}catch(e){return null}}
+function withSurface(rows,sf){if(!sf||rows[0][1]<=150)return rows;const[p1,z1,t1]=rows[0];const g=Math.log(Math.max(1,sf.RH)/100)+17.62*sf.T/(243.12+sf.T),td=243.12*g/(17.62-g);
+  const p0=p1*Math.exp((z1-98)*9.80665/(287.04*((sf.T+t1)/2+273.15)*1.0075));return[[+p0.toFixed(1),98,+sf.T.toFixed(1),+td.toFixed(1),Math.round(sf.dir),Math.round(sf.spd)],...rows]}
+let busy=false;
+async function refresh(manual){if(busy)return;busy=true;const b=document.getElementById('upd');b.disabled=true;msg.textContent='Consultando SondeHub…';
+  let list={};try{list=await (await fetchT(SHAPI+'/sondes?lat=41.384&lon=2.118&distance=150000&last=518400',20000)).json()}catch(e){}
+  try{Object.assign(list,await (await fetchT(SHAPI+'/sondes/site/08190',15000)).json())}catch(e){}
+  const shOK=Object.keys(list||{}).length>0;let nw=0,wait=0,fail=0;const now=Date.now();
+  const lastSH=Object.values(list||{}).filter(v=>v&&(v.type==='M20'||v.manufacturer==='Meteomodem')).map(v=>String(v.datetime)).sort().pop();
+  const cands=Object.entries(list).filter(([k,v])=>v&&(v.type==='M20'||v.manufacturer==='Meteomodem')).sort((a,b)=>String(b[1].datetime).localeCompare(String(a[1].datetime))).slice(0,7).map(e=>e[0]);
+  for(const serial of cands){
+    if(S.list.some(x=>x.serial===serial))continue;
+    try{msg.textContent='Descargando la sonda '+serial+'…';const fr=await (await fetchT(SHAPI+'/sonde/'+encodeURIComponent(serial),120000)).json();
+      const pr=shProfile(Array.isArray(fr)?fr:Object.values(fr).flat());
+      if(!pr||pr.nUp<200){fail++;continue}
+      if(pr.lat0!=null&&Math.hypot((pr.lat0-41.384)*111,(pr.lon0-2.118)*83)>30)continue;
+      if(pr.topP>300||(pr.topP>150&&now-new Date(pr.last).getTime()<20*60e3)){wait++;continue}
+      if(S.list.some(x=>x.key===pr.key&&(x.src==='SH'||x.src==='IGRA')))continue;
+      msg.textContent='Buscando la observación de superficie…';const sf=await surface(pr.start);const rows=withSurface(pr.rows,sf);
+      S.list.push({key:pr.key,label:pr.label,src:'SH',serial:pr.serial,surf:sf&&pr.rows[0][1]>150?'OM':'',txt:'PRES,HGHT,TEMP,DWPT,DRCT,SKNT\n'+rows.map(r=>r.join(',')).join('\n')});nw++}
+    catch(e){fail++}}
+  let ig=0,igLast=null;try{msg.textContent='Buscando sondeos oficiales completos en IGRA (NOAA)…';
+    const buf=new Uint8Array(await (await fetchT('https://www.ncei.noaa.gov/data/integrated-global-radiosonde-archive/access/data-y2d/SPM00008190-data-beg'+new Date().getUTCFullYear()+'.txt.zip',60000)).arrayBuffer());
+    const got=parseIGRA(await unzip(buf),12);igLast=got.length?got[got.length-1].label:null;for(const g of got){if(S.list.some(x=>x.key===g.key&&x.src==='IGRA'))continue;S.list.push(g);ig++}}catch(e){}
+  order();save();if(nw||ig){S.sel=S.list.findIndex(x=>!x.ex)}fillSel();render();
+  const fd=d=>{const t=new Date(d);return isNaN(t)?'':`${t.getUTCDate()} ${['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'][t.getUTCMonth()]} a las ${String(t.getUTCHours()).padStart(2,'0')}:${String(t.getUTCMinutes()).padStart(2,'0')} UTC`};
+  msg.textContent=(!shOK?(location.protocol==='file:'?'No se ha podido consultar SondeHub: el navegador bloquea esta consulta cuando la página se abre como archivo guardado en el ordenador. Para obtener los vuelos de SondeHub, abre la página desde una dirección web (http o https).':'No se ha podido conectar con SondeHub.')
+    :nw?`${nw} sondeo${nw>1?'s':''} nuevo${nw>1?'s':''} de SondeHub.`:`No hay sondeos nuevos en SondeHub${lastSH?`: el último dato recibido de una sonda de Barcelona es del ${fd(lastSH)}`:''}.`)+(igLast&&!ig?` IGRA (NOAA) solo tiene sondeos hasta el ${igLast}.`:'')+(ig?` ${ig} sondeo${ig>1?'s':''} oficial${ig>1?'es':''} completo${ig>1?'s':''} de IGRA.`:'')+(wait?' Hay un vuelo en curso: vuelve a actualizar cuando termine.':'')+(fail?' Algún vuelo no tenía datos suficientes.':'');
+  if(!manual&&!nw&&!ig)msg.textContent='';
+  b.disabled=false;busy=false}
+document.getElementById('upd').onclick=()=>refresh(true);
+
+svg.addEventListener('pointermove',e=>{if(!geo||!cur)return;const b=svg.getBoundingClientRect(),sx=geo.W/b.width,X=(e.clientX-b.left)*sx,Y=(e.clientY-b.top)*sx;
+  if(Y<geo.mt||Y>geo.mt+geo.ph||X<geo.ml||X>geo.ml+geo.pw){tip.style.display='none';return}
+  const p=Math.exp(geo.LB-(geo.mt+geo.ph-Y)/geo.ph*geo.LR),lv=cur.lv,t=interp(lv,'t',p),td=interp(lv,'td',p),z=interp(lv,'z',p);
+  const hx=document.getElementById('hx');if(hx){hx.setAttribute('y1',Y);hx.setAttribute('y2',Y);hx.setAttribute('opacity',.35)}
+  tip.innerHTML=`${f0(p)} hPa · ${isFinite(z)?m(z):'—'}<br>T ${f1(t)} °C · Td ${f1(td)} °C`;tip.style.display='block';
+  const bx=e.clientX-b.left,by=e.clientY-b.top;tip.style.left=Math.min(bx+14,b.width-150)+'px';tip.style.top=(by+14)+'px'});
+svg.addEventListener('pointerleave',()=>{tip.style.display='none';const hx=document.getElementById('hx');if(hx)hx.setAttribute('opacity',0)});
+
+{const b=([k,t])=>`<button data-m="${k}" aria-pressed="${k==='todo'}">${t}</button>`,iL=GLIST.findIndex(g=>g[0]==='li');
+document.getElementById('gnav').innerHTML=`<span>Sondeo y niveles:</span><div>${GLIST.slice(0,iL).map(b).join('')}</div><span>Índices y capas:</span><div>${GLIST.slice(iL).map(b).join('')}</div>`}
+document.querySelectorAll('#gnav button').forEach(b=>b.onclick=()=>setMode(b.dataset.m));
+let lastW=0,rq=0;const redraw=()=>{cancelAnimationFrame(rq);rq=requestAnimationFrame(()=>draw())};
+const ro=new ResizeObserver(es=>{const w=Math.round(es[0].contentRect.width);if(w!==lastW){lastW=w;redraw()}});ro.observe(svg.parentElement);
+addEventListener('resize',redraw);
+function start(d){tex(document.getElementById('fuentes'));S.list=shList.concat(real).map(x=>({...x,builtin:true})).concat(loadSaved(),samples);order();S.sel=Math.min(d?.sel??0,S.list.length-1);S.h=+(d?.h)||100;selH.value=String(S.h);fillSel();render();refresh(false)}
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
